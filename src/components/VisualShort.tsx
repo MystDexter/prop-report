@@ -2,34 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { MapShapes } from "@/lib/geo";
+import { chapterSentences, type NarrationFile, type ShortBorough, type ShortData } from "@/lib/short";
 import { count, money, vsLondon } from "@/lib/format";
 import { useTooltip } from "./Tooltip";
 
-export interface ShortBorough {
-  name: string;
-  median: number;
-  count: number;
-  vsLondonPct: number;
-}
-
-export interface ShortData {
-  period: string;
-  londonMedian: number;
-  londonCount: number;
-  topNames: string;
-  topMedian: number;
-  bottomNames: string;
-  bottomMedian: number;
-  ratio: number;
-  spread: number;
-  aboveLondon: number;
-  boroughCount: number;
-  cityCount: number;
-  said: { london: number; kc: number; westminster: number; bottom: number; spread: number; gapYear: number; ratioWords: string };
-  /** Ranked, priciest first. */
-  boroughs: ShortBorough[];
-  map: MapShapes;
-}
+export type { ShortData } from "@/lib/short";
 
 /** Reading pace: a chapter lasts one second per 15 characters of caption, plus one. */
 const CHARS_PER_SECOND = 15;
@@ -49,21 +26,32 @@ interface Chapter {
   scene: (t: number, cue: (word: string) => number) => ReactNode;
 }
 
-export function VisualShort({ data }: { data: ShortData }) {
+export function VisualShort({ data, narration }: { data: ShortData & { map: MapShapes }; narration?: NarrationFile }) {
   const chapters = useChapters(data);
+  // Each chapter's timing comes from its recorded narration when there is one that matches the
+  // caption text exactly, and otherwise from a steady reading pace.
   const timing = useMemo(
     () =>
-      chapters.map((c) => {
+      chapters.map((c, i) => {
         const text = c.sentences.join(" ");
-        let at = 0;
-        const starts = c.sentences.map((s) => {
-          const j = text.indexOf(s, at);
-          at = j + s.length;
-          return j / CHARS_PER_SECOND;
+        let pos = 0;
+        const offsets = c.sentences.map((s) => {
+          const j = text.indexOf(s, pos);
+          pos = j + s.length;
+          return j;
         });
-        return { text, starts, duration: text.length / CHARS_PER_SECOND + 1 };
+        const rec = narration?.chapters[i];
+        const audio = rec && rec.text === text && rec.charTimes.length === text.length ? rec : null;
+        const at = (ch: number) => (audio ? audio.charTimes[Math.min(ch, text.length - 1)] : ch / CHARS_PER_SECOND);
+        return {
+          text,
+          audio,
+          starts: offsets.map(at),
+          duration: audio ? audio.duration + 0.8 : text.length / CHARS_PER_SECOND + 1,
+          cue: (word: string) => at(Math.max(0, text.indexOf(word))),
+        };
       }),
-    [chapters],
+    [chapters, narration],
   );
   const runtime = Math.round(timing.reduce((a, b) => a + b.duration, 0) / 5) * 5;
 
@@ -80,14 +68,39 @@ export function VisualShort({ data }: { data: ShortData }) {
     tRef.current = v;
     setT(v);
   }, []);
-  const voiceOn = sound && canSpeak;
+  const hasRecording = timing.some((x) => x.audio);
+  const canSound = hasRecording || canSpeak;
 
-  // Narration. While the voice reads a chapter, the clock waits for it at the chapter's end,
-  // so slow and fast voices both stay in step. `spoken` is the sentence the voice is on.
+  // Recorded narration (ElevenLabs, made by `npm run narration`). One audio element is reused,
+  // because iPhone Safari only lets an element play on its own once a tap has started it.
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playAudio = useCallback(
+    (i: number, at: number) => {
+      const rec = timing[i]?.audio;
+      if (!rec) return;
+      const a = audioRef.current ?? (audioRef.current = new Audio());
+      const src = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/narration/${rec.file}`;
+      if (!a.src.endsWith(src)) a.src = src;
+      try {
+        a.currentTime = Math.max(0, Math.min(at, rec.duration));
+      } catch {
+        /* not loaded yet: starts from the top */
+      }
+      a.play().catch(() => {
+        /* blocked or missing: the tour carries on silently */
+      });
+    },
+    [timing],
+  );
+  const stopAudio = useCallback(() => audioRef.current?.pause(), []);
+  useEffect(() => () => audioRef.current?.pause(), []);
+
+  // Browser speech, for chapters with no matching recording. While the voice reads, the clock
+  // waits for it at the chapter's end. `spoken` is the sentence the voice is on.
   const speaking = useRef(false);
   const [spoken, setSpoken] = useState<number | null>(null);
   useEffect(() => {
-    if (!playing || !voiceOn) return;
+    if (!playing || !sound || !canSpeak || timing[cur].audio) return;
     const synth = window.speechSynthesis;
     const { starts } = timing[cur];
     const now = Number.isFinite(tRef.current) ? tRef.current : 0;
@@ -114,9 +127,10 @@ export function VisualShort({ data }: { data: ShortData }) {
       done();
     }
     return () => { speaking.current = false; synth.cancel(); };
-  }, [playing, voiceOn, cur, timing, chapters]);
+  }, [playing, sound, canSpeak, cur, timing, chapters]);
 
-  // The clock: advances t while playing, and moves on at the end of each chapter.
+  // The clock: advances t while playing (following the recording where one is playing),
+  // and moves on at the end of each chapter.
   useEffect(() => {
     if (!playing) return;
     let raf = 0;
@@ -125,13 +139,16 @@ export function VisualShort({ data }: { data: ShortData }) {
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
       const end = timing[cur].duration;
-      const next = (Number.isFinite(tRef.current) ? tRef.current : 0) + dt;
-      if (next < end || speaking.current) {
+      const a = audioRef.current;
+      const audioLive = !!(sound && timing[cur].audio && a && !a.paused && !a.ended);
+      const next = audioLive ? a!.currentTime : (Number.isFinite(tRef.current) ? tRef.current : 0) + dt;
+      if (next < end || speaking.current || audioLive) {
         setTime(Math.min(next, end - 0.001));
         raf = requestAnimationFrame(tick);
       } else if (cur < chapters.length - 1) {
         setTime(0);
         setCur(cur + 1);
+        if (sound) playAudio(cur + 1, 0);
       } else {
         setTime(Infinity);
         setPlaying(false);
@@ -139,44 +156,57 @@ export function VisualShort({ data }: { data: ShortData }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, cur, timing, chapters.length, setTime]);
+  }, [playing, cur, timing, chapters.length, setTime, sound, playAudio]);
 
-  // iPhone and iPad Safari only let a page speak if speech starts inside a tap. The chapter's
-  // narration starts a moment later, from an effect, so a silent utterance unlocks it here.
+  // iPhone and iPad Safari only let a page speak if speech starts inside a tap. Browser speech
+  // starts a moment later, from an effect, so a silent utterance unlocks it here.
   const unlockSpeech = useCallback(() => {
-    if (!voiceOn) return;
+    if (!sound || !canSpeak) return;
     try {
       window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
     } catch {
       /* no voice: the tour plays silently */
     }
-  }, [voiceOn]);
+  }, [sound, canSpeak]);
 
   const go = useCallback(
     (i: number) => {
+      const to = Math.max(0, Math.min(chapters.length - 1, i));
       unlockSpeech();
-      setCur(Math.max(0, Math.min(chapters.length - 1, i)));
+      stopAudio();
+      if (sound) playAudio(to, 0);
+      setCur(to);
       setTime(0);
       setBegun(true);
       setPlaying(true);
     },
-    [chapters.length, setTime, unlockSpeech],
+    [chapters.length, setTime, unlockSpeech, stopAudio, playAudio, sound],
   );
   const toggle = () => {
-    if (playing) return setPlaying(false);
+    if (playing) {
+      stopAudio();
+      return setPlaying(false);
+    }
     unlockSpeech();
     if (Number.isFinite(t) && t < timing[cur].duration) {
+      if (sound) playAudio(cur, t);
       setBegun(true);
       return setPlaying(true);
     }
     go(cur === chapters.length - 1 && begun ? 0 : cur);
+  };
+  const toggleSound = () => {
+    const on = !sound;
+    setSound(on);
+    if (!on) stopAudio();
+    else if (playing) playAudio(cur, Number.isFinite(tRef.current) ? tRef.current : 0);
   };
 
   const sceneT = reduced || !Number.isFinite(t) || t >= timing[cur].duration ? Infinity : t;
   const timed = begun
     ? Math.max(0, timing[cur].starts.findLastIndex((s) => (Number.isFinite(t) ? t : Infinity) >= s))
     : 0;
-  const sentence = voiceOn && playing && spoken != null ? spoken : timed;
+  const sentence = sound && canSpeak && !timing[cur].audio && playing && spoken != null ? spoken : timed;
 
   return (
     <section className={`vs${playing ? " vs-playing" : ""}`} aria-roledescription="slideshow" aria-label="What a one-bed costs in London">
@@ -205,8 +235,8 @@ export function VisualShort({ data }: { data: ShortData }) {
           <button type="button" onClick={() => go(cur + 1)} aria-label="Next" disabled={cur === chapters.length - 1}>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5" /></svg>
           </button>
-          {canSpeak && (
-            <button type="button" onClick={() => setSound(!sound)} aria-pressed={sound} aria-label={sound ? "Narration on" : "Narration off"}>
+          {canSound && (
+            <button type="button" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Narration on" : "Narration off"}>
               {sound ? (
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 5.5h1.6L8.5 2.7v10.6L5.1 10.5H3.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM10.6 6.5a2.5 2.5 0 0 1 0 3M12.9 5a5 5 0 0 1 0 6" /></svg>
               ) : (
@@ -219,7 +249,7 @@ export function VisualShort({ data }: { data: ShortData }) {
 
         {chapters.map((c, i) => {
           const on = i === cur;
-          const cue = (word: string) => Math.max(0, timing[i].text.indexOf(word)) / CHARS_PER_SECOND;
+          const cue = timing[i].cue;
           return (
             <article key={c.label} className={`vs-ch${on ? " vs-on" : ""}`} aria-hidden={!on} inert={!on}>
               <p className="vs-label">{c.label}</p>
@@ -262,8 +292,9 @@ function useReducedMotion() {
 
 /* ---------------- The chapters ---------------- */
 
-function useChapters(d: ShortData): Chapter[] {
+function useChapters(d: ShortData & { map: MapShapes }): Chapter[] {
   return useMemo(() => {
+    const captions = chapterSentences(d);
     const src = `ONS, private rental market in London, ${d.period}.`;
     const top5 = d.boroughs.slice(0, 5);
     const bottom5 = d.boroughs.slice(-5).reverse();
@@ -272,10 +303,7 @@ function useChapters(d: ShortData): Chapter[] {
       {
         label: "London rents",
         headline: "What a one-bed costs in London",
-        sentences: [
-          `Across London, a typical one-bed rents for about ${money(d.said.london)} a month.`,
-          "But which borough you live in changes that a lot.",
-        ],
+        sentences: captions[0],
         source: src,
         scene: () => (
           <div className="vs-big">
@@ -287,17 +315,14 @@ function useChapters(d: ShortData): Chapter[] {
       {
         label: "Across the city",
         headline: "Rents run highest in central and west London",
-        sentences: ["Each borough is coloured by its median one-bed rent.", "The stronger the colour, the more you pay."],
+        sentences: captions[1],
         source: "Median monthly rent, one-bedroom homes, by borough. " + src,
         scene: (t, cue) => <ShortMap d={d} t={t} cue={cue} />,
       },
       {
         label: "The top",
         headline: `${d.topNames} is the priciest place to rent a one-bed`,
-        sentences: [
-          `Kensington and Chelsea leads at about ${money(d.said.kc)} a month.`,
-          `Westminster is close behind at about ${money(d.said.westminster)}.`,
-        ],
+        sentences: captions[2],
         source: `Five most expensive boroughs, median monthly rent. The City of London figure rests on about ${count(d.cityCount)} rents.`,
         scene: (t, cue) => (
           <ShortBars
@@ -309,7 +334,7 @@ function useChapters(d: ShortData): Chapter[] {
       {
         label: "The bottom",
         headline: "Outer boroughs are where a one-bed costs least",
-        sentences: [`At the other end, ${d.bottomNames} each sit at about ${money(d.said.bottom)} a month.`],
+        sentences: captions[3],
         source: "Five cheapest boroughs, median monthly rent, on the same scale as the priciest.",
         scene: (t, cue) => (
           <ShortBars
@@ -321,10 +346,7 @@ function useChapters(d: ShortData): Chapter[] {
       {
         label: "The gap",
         headline: <>The top borough costs {d.ratio.toFixed(1)}× the cheapest</>,
-        sentences: [
-          `So the priciest borough costs ${d.said.ratioWords} as much as the cheapest.`,
-          `That is a gap of about ${money(d.said.spread)} a month, or about ${money(d.said.gapYear)} a year.`,
-        ],
+        sentences: captions[4],
         source: "Priciest and cheapest borough medians, monthly rent for a one-bed. " + src,
         scene: (t, cue) => (
           <ShortBars
@@ -340,10 +362,7 @@ function useChapters(d: ShortData): Chapter[] {
       {
         label: "Every borough",
         headline: `${d.aboveLondon} of ${d.boroughCount} boroughs sit above the London median`,
-        sentences: [
-          "Each column is one borough, from priciest to cheapest.",
-          `The highlighted ones cost more than the London median of about ${money(d.said.london)}.`,
-        ],
+        sentences: captions[5],
         source: "Every borough's median monthly rent for a one-bed, priciest first.",
         scene: (t, cue) => <ShortColumns d={d} t={t} start={cue("column")} refAt={cue("highlighted")} />,
       },
@@ -351,7 +370,7 @@ function useChapters(d: ShortData): Chapter[] {
   }, [d]);
 }
 
-function ShortMap({ d, t, cue }: { d: ShortData; t: number; cue: (w: string) => number }) {
+function ShortMap({ d, t, cue }: { d: ShortData & { map: MapShapes }; t: number; cue: (w: string) => number }) {
   const { hostRef, show, hide, node } = useTooltip();
   const byName = new Map(d.boroughs.map((b) => [b.name, b]));
   const meds = d.boroughs.map((b) => b.median);

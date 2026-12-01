@@ -5,7 +5,7 @@ Median monthly rent for a one-bedroom home in each of London's 33 boroughs, Apri
 It has two views:
 
 - **Dashboard** (`/`): headline figures, a borough lookup linked to the map and ranking, London rents by home size, and the full table.
-- **Watch** (`/watch/`): a 45-second animated tour in six chapters, with captions, chapter controls and spoken narration (the browser's built-in Web Speech voice; it can be switched off, and the tour plays silently where no voice is available).
+- **Watch** (`/watch/`): a 45-second animated tour in six chapters, with captions, chapter controls and spoken narration (recorded with ElevenLabs, see below; it can be switched off).
 
 Built with Next.js (static export), TypeScript and d3-geo. The site is plain static files: no server, no API keys.
 
@@ -19,6 +19,7 @@ npm run dev        # http://localhost:3000
 | Command | What it does |
 | --- | --- |
 | `npm run data` | Reads the ONS spreadsheet in `data/raw/` and writes `src/data/rents.json` |
+| `npm run narration` | Records the Watch view's narration with ElevenLabs (needs `.env.local`) |
 | `npm test` | Unit tests for the calculations, plus checks against the published figures |
 | `npm run build` | Runs `data`, then builds the static site into `out/` |
 | `npm run lint` / `npm run typecheck` | ESLint and TypeScript |
@@ -42,6 +43,16 @@ ONS publishes this ad hoc table roughly every quarter.
 2. Update `source.url` in `scripts/build-data.ts` if the page address changed.
 3. Run `npm run data && npm test`. The tests in "the published ONS figures" pin the current numbers on purpose, so update them to match the new release after checking the spreadsheet.
 4. Commit and push. CI rebuilds the site.
+
+## Narration (ElevenLabs)
+
+The Watch view plays narration recorded once with ElevenLabs and saved in the repo, so every visitor hears the same voice and no key reaches the browser.
+
+1. Copy `.env.example` to `.env.local` and fill in your ElevenLabs API key and a voice ID (pick a British voice in the ElevenLabs Voice Library, add it to your voices, then copy its ID).
+2. Run `npm run narration`. It sends each chapter's caption text to ElevenLabs, saves the audio to `public/narration/` and the timings to `src/data/narration.json`.
+3. Commit both and push.
+
+Only chapters whose text, voice or model changed are recorded again (`npm run narration -- --force` re-records all). If the captions change after a data update and the audio isn't re-recorded, the test suite fails and, until it is, those chapters fall back to the browser's own voice. With no recording at all, the browser voice is used throughout.
 
 ## Deploying
 

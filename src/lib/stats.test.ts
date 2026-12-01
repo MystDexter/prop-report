@@ -78,3 +78,14 @@ describe("helpers", () => {
     expect(roundTo(15936, 100)).toBe(15900);
   });
 });
+
+describe("recorded narration", () => {
+  it("matches the current captions, so no chapter plays stale audio", async () => {
+    const { buildShortData, chapterSentences } = await import("./short");
+    const narration = (await import("../data/narration.json")).default as { chapters: ({ text: string } | null)[] };
+    const texts = chapterSentences(buildShortData()).map((s) => s.join(" "));
+    narration.chapters.forEach((c, i) => {
+      if (c) expect(c.text, `chapter ${i + 1} audio is out of date: run npm run narration`).toBe(texts[i]);
+    });
+  });
+});
