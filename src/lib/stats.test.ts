@@ -89,3 +89,18 @@ describe("recorded narration", () => {
     });
   });
 });
+
+describe("toSpoken", () => {
+  it("says pounds, and maps every caption character onto the spoken text", async () => {
+    const { toSpoken } = await import("./spoken");
+    const caption = "About £1,600 a month, or £15,900 a year.";
+    const { spoken, map } = toSpoken(caption);
+    expect(spoken).toBe("About 1,600 pounds a month, or 15,900 pounds a year.");
+    expect(map).toHaveLength(caption.length);
+    // Each kept character lands on the same character in the spoken text.
+    [...caption].forEach((ch, i) => {
+      if (ch !== "£") expect(spoken[map[i]]).toBe(ch);
+    });
+    expect(spoken[map[caption.indexOf("£")]]).toBe("1");
+  });
+});

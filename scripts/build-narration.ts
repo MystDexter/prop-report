@@ -18,6 +18,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildShortData, chapterSentences, type NarrationChapter, type NarrationFile } from "../src/lib/short";
+import { toSpoken } from "../src/lib/spoken";
 
 // ELEVENLABS_API_BASE is only for testing against a stand-in server.
 const API = `${process.env.ELEVENLABS_API_BASE || "https://api.elevenlabs.io"}/v1/text-to-speech`;
@@ -51,20 +52,24 @@ async function record(text: string): Promise<{ audio: Buffer; alignment: Alignme
   return { audio: Buffer.from(body.audio_base64, "base64"), alignment: body.alignment };
 }
 
-/** One start time per character of `text`, from ElevenLabs' alignment of the same text. */
-function charTimes(text: string, a: Alignment): number[] {
-  const times: number[] = [];
+/**
+ * One start time per character of the caption. ElevenLabs times the spoken text
+ * (e.g. "1,600 pounds"); `map` says where each caption character landed in it.
+ */
+function charTimes(spoken: string, map: number[], a: Alignment): number[] {
+  // Times for each character of the spoken text, from ElevenLabs' alignment of it.
+  const spokenTimes: number[] = [];
   let k = 0;
-  for (const ch of text) {
+  for (const ch of spoken) {
     // The alignment normally matches the text one to one; if it skips a character, reuse the last time.
     if (a.characters[k] === ch) {
-      times.push(a.character_start_times_seconds[k]);
+      spokenTimes.push(a.character_start_times_seconds[k]);
       k++;
     } else {
-      times.push(times.at(-1) ?? 0);
+      spokenTimes.push(spokenTimes.at(-1) ?? 0);
     }
   }
-  return times.map((t) => Math.round(t * 100) / 100);
+  return map.map((j) => Math.round((spokenTimes[j] ?? 0) * 100) / 100);
 }
 
 async function main() {
@@ -81,7 +86,9 @@ async function main() {
   const chapters: (NarrationChapter | null)[] = [];
 
   for (const [i, text] of texts.entries()) {
-    const hash = createHash("sha256").update([voiceId, modelId, text].join("\n")).digest("hex").slice(0, 10);
+    const { spoken, map } = toSpoken(text);
+    // The hash covers the spoken wording too, so a change to how amounts are said re-records.
+    const hash = createHash("sha256").update([voiceId, modelId, spoken].join("\n")).digest("hex").slice(0, 10);
     const file = `ch${i + 1}-${hash}.mp3`;
     const old = previous.chapters[i];
     if (!force && old && old.file === file && existsSync(join(OUT_DIR, file))) {
@@ -89,12 +96,12 @@ async function main() {
       chapters.push(old);
       continue;
     }
-    process.stdout.write(`Chapter ${i + 1}: recording ${text.length} characters... `);
-    const { audio, alignment } = await record(text);
+    process.stdout.write(`Chapter ${i + 1}: recording \"${spoken}\"... `);
+    const { audio, alignment } = await record(spoken);
     writeFileSync(join(OUT_DIR, file), audio);
     if (old?.file && old.file !== file && existsSync(join(OUT_DIR, old.file))) unlinkSync(join(OUT_DIR, old.file));
     const duration = Math.max(...alignment.character_end_times_seconds);
-    chapters.push({ text, file, duration: Math.round(duration * 100) / 100, charTimes: charTimes(text, alignment) });
+    chapters.push({ text, file, duration: Math.round(duration * 100) / 100, charTimes: charTimes(spoken, map, alignment) });
     console.log(`${duration.toFixed(1)}s`);
   }
 
