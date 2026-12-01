@@ -2,12 +2,28 @@
 
 Median monthly rent for a one-bedroom home in each of London's 33 boroughs, April 2025 to March 2026, from official ONS figures. Mapped, ranked and compared.
 
+**The finding:** a one-bed in Kensington and Chelsea costs a median £2,578 a month, about 2.1 times the £1,250 in Havering, Bexley and Croydon. Only 14 of 33 boroughs sit above the London median of £1,600.
+
+![The dashboard: headline figures and the summary of London one-bed rents](docs/screenshots/dashboard.png)
+
 It has two views:
 
 - **Dashboard** (`/`): headline figures, a borough lookup linked to the map and ranking, London rents by home size, and the full table.
 - **Watch** (`/watch/`): a 45-second animated tour in six chapters, with captions, chapter controls and spoken narration (recorded with ElevenLabs, see below; it can be switched off).
 
+| Borough lookup, linked to the map (dark mode) | The Watch view |
+| --- | --- |
+| ![Borough lookup card for Hackney beside the shaded borough map, in dark mode](docs/screenshots/lookup-dark.png) | ![Watch view chapter comparing the priciest and cheapest boroughs, with a bracket showing the £1,328 monthly gap](docs/screenshots/watch.png) |
+
 Built with Next.js (static export), TypeScript and d3-geo. The site is plain static files: no server, no API keys.
+
+## How it's built
+
+- **The data is checked, not trusted.** A build script reads the ONS spreadsheet directly and stops the build if a borough is missing, a median is suppressed or quartiles are out of order. Unit tests pin the published figures, so a bad update can't slip through.
+- **Everything is worked out at build time.** Rankings, the priciest-to-cheapest gap, even the map's SVG paths are computed once during the build. The browser gets finished numbers and ready-made shapes, and no charting or mapping library.
+- **Charts that stay readable.** Bar charts are plain HTML rather than SVG, so labels never get clipped on a phone. Every chart has a tooltip, keyboard access and a text description for screen readers. It works in light and dark mode and respects "reduce motion".
+- **Narration kept in step with the animation.** The Watch view's captions come from one module that both the page and the recording script use, so the words on screen and the words spoken can't drift. ElevenLabs returns a timestamp for every character; the player uses them to time each animation and caption to the voice. Amounts are sent as "1,600 pounds" (so no voice says dollars) and the timings are mapped back onto the "£1,600" shown on screen. If a data update changes a caption, a test fails until the audio is re-recorded.
+- **A share card drawn from the data.** The social preview image (`/og.png`) is rendered at build time from the same figures and map.
 
 ## Getting started
 
@@ -56,11 +72,13 @@ Only chapters whose text, voice or model changed are recorded again (`npm run na
 
 ## Deploying
 
-**Vercel** (simplest): import the repo, keep the defaults. Vercel detects Next.js and serves the static export.
+**Vercel** (simplest): import the repo, keep the defaults. Vercel detects Next.js and serves the static export, and supplies the site's address for the share card.
 
 **Netlify**: build command `npm run build`, publish directory `out`.
 
 **GitHub Pages**: build with `NEXT_PUBLIC_BASE_PATH=/<repo-name> npm run build` and publish `out/`.
+
+On hosts other than Vercel, set `NEXT_PUBLIC_SITE_URL` (for example `https://example.com`) so share links point at the right preview image.
 
 ## Caveats on the data
 
@@ -73,4 +91,5 @@ Only chapters whose text, voice or model changed are recorded again (`npm run na
 
 - Rents: Office for National Statistics, *Private Rental Market in London: April 2025 to March 2026*. Crown copyright, [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 - Borough outlines: see `data/geo/README.md`.
+- Fonts: JetBrains Mono, SIL Open Font License.
 - Code: MIT (see `LICENSE`).
