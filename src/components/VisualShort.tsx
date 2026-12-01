@@ -141,17 +141,30 @@ export function VisualShort({ data }: { data: ShortData }) {
     return () => cancelAnimationFrame(raf);
   }, [playing, cur, timing, chapters.length, setTime]);
 
+  // iPhone and iPad Safari only let a page speak if speech starts inside a tap. The chapter's
+  // narration starts a moment later, from an effect, so a silent utterance unlocks it here.
+  const unlockSpeech = useCallback(() => {
+    if (!voiceOn) return;
+    try {
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+    } catch {
+      /* no voice: the tour plays silently */
+    }
+  }, [voiceOn]);
+
   const go = useCallback(
     (i: number) => {
+      unlockSpeech();
       setCur(Math.max(0, Math.min(chapters.length - 1, i)));
       setTime(0);
       setBegun(true);
       setPlaying(true);
     },
-    [chapters.length, setTime],
+    [chapters.length, setTime, unlockSpeech],
   );
   const toggle = () => {
     if (playing) return setPlaying(false);
+    unlockSpeech();
     if (Number.isFinite(t) && t < timing[cur].duration) {
       setBegun(true);
       return setPlaying(true);
