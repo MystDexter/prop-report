@@ -6,8 +6,8 @@
   --muted: #6b6862;
   --line: #e6e2da;
   --grid: #eeebe4;
-  --accent: #c2410c;
-  --accent-2: #0f766e;
+  /* Chart blue, matched to the claude.ai dashboard's standard look (sampled from screenshots). */
+  --accent: #257de0;
   --mark-muted: #d6d1c6;
   --ref: #8a857b;
   --shadow: 0 6px 24px rgb(0 0 0 / 0.12);
@@ -26,8 +26,7 @@
     --muted: #a5a197;
     --line: #34322d;
     --grid: #2a2925;
-    --accent: #fb923c;
-    --accent-2: #2dd4bf;
+    --accent: #348ced;
     --mark-muted: #48453f;
     --ref: #8f8a80;
     --shadow: 0 6px 24px rgb(0 0 0 / 0.5);
