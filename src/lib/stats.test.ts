@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import rents from "../data/rents.json";
+import type { RentsFile } from "./types";
+import { joinNames, prepare, rankBoroughs, ratioWords, roundTo, summarise } from "./stats";
+
+const file = rents as RentsFile;
+
+describe("rankBoroughs", () => {
+  const rows = [
+    { name: "A", count: 10, mean: 1100, lowerQuartile: 900, median: 1000, upperQuartile: 1200 },
+    { name: "B", count: 10, mean: 1600, lowerQuartile: 1400, median: 1500, upperQuartile: 1700 },
+    { name: "C", count: 10, mean: 1700, lowerQuartile: 1400, median: 1500, upperQuartile: 1800 },
+    { name: "D", count: 10, mean: null, lowerQuartile: null, median: null, upperQuartile: null },
+  ];
+
+  it("ranks by median, breaks ties by mean and drops suppressed rows", () => {
+    const ranked = rankBoroughs(rows, 1250);
+    expect(ranked.map((r) => r.name)).toEqual(["C", "B", "A"]);
+    expect(ranked.map((r) => r.rank)).toEqual([1, 2, 3]);
+  });
+
+  it("works out the difference from London", () => {
+    const [c, , a] = rankBoroughs(rows, 1250);
+    expect(c.vsLondonPct).toBe(20);
+    expect(a.vsLondonPct).toBe(-20);
+  });
+});
+
+describe("summarise", () => {
+  it("names every borough tied at the top or bottom", () => {
+    const boroughs = rankBoroughs(
+      [
+        { name: "X", count: 1, mean: 2000, lowerQuartile: 1, median: 2000, upperQuartile: 3000 },
+        { name: "Y", count: 1, mean: 1000, lowerQuartile: 1, median: 1000, upperQuartile: 3000 },
+        { name: "Z", count: 1, mean: 1000, lowerQuartile: 1, median: 1000, upperQuartile: 3000 },
+      ],
+      1500,
+    );
+    const s = summarise(boroughs, 1500, 30);
+    expect(s.top.names).toEqual(["X"]);
+    expect(s.bottom.names.sort()).toEqual(["Y", "Z"]);
+    expect(s.ratio).toBe(2);
+    expect(s.spread).toBe(1000);
+    expect(s.aboveLondon).toBe(1);
+  });
+});
+
+describe("the published ONS figures", () => {
+  const { boroughs, summary } = prepare(file);
+
+  it("covers all 33 boroughs", () => {
+    expect(boroughs).toHaveLength(33);
+  });
+
+  it("matches the spreadsheet", () => {
+    expect(summary.londonMedian).toBe(1600);
+    expect(summary.londonCount).toBe(17310);
+    expect(summary.top).toEqual({ names: ["Kensington and Chelsea"], median: 2578 });
+    expect(summary.bottom.names.sort()).toEqual(["Bexley", "Croydon", "Havering"]);
+    expect(summary.bottom.median).toBe(1250);
+    expect(summary.ratio).toBe(2.1);
+    expect(summary.spread).toBe(1328);
+    expect(summary.aboveLondon).toBe(14);
+  });
+});
+
+describe("helpers", () => {
+  it("joins names the way a sentence does", () => {
+    expect(joinNames(["A"])).toBe("A");
+    expect(joinNames(["A", "B"])).toBe("A and B");
+    expect(joinNames(["A", "B", "C"])).toBe("A, B and C");
+  });
+
+  it("says ratios and rounds figures for the ear", () => {
+    expect(ratioWords(2.06)).toBe("about twice");
+    expect(ratioWords(1.5)).toBe("about 1.5 times");
+    expect(roundTo(2578)).toBe(2580);
+    expect(roundTo(15936, 100)).toBe(15900);
+  });
+});

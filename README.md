@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# What a One-Bed Costs in London
 
-## Getting Started
+Median monthly rent for a one-bedroom home in each of London's 33 boroughs, April 2025 to March 2026, from official ONS figures. Mapped, ranked and compared.
 
-First, run the development server:
+It has two views:
+
+- **Dashboard** (`/`): headline figures, a borough lookup linked to the map and ranking, London rents by home size, and the full table.
+- **Watch** (`/watch/`): a 45-second animated tour in six chapters, with captions and chapter controls.
+
+Built with Next.js (static export), TypeScript and d3-geo. The site is plain static files: no server, no API keys.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Command | What it does |
+| --- | --- |
+| `npm run data` | Reads the ONS spreadsheet in `data/raw/` and writes `src/data/rents.json` |
+| `npm test` | Unit tests for the calculations, plus checks against the published figures |
+| `npm run build` | Runs `data`, then builds the static site into `out/` |
+| `npm run lint` / `npm run typecheck` | ESLint and TypeScript |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How the data flows
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+data/raw/*.xlsx ──► scripts/build-data.ts ──► src/data/rents.json ──► src/lib/stats.ts ──► pages
+data/geo/london-boroughs.json ──► src/lib/geo.ts (SVG paths, at build time) ─────────────┘
+```
 
-## Learn More
+- `scripts/build-data.ts` reads worksheet 1 (London by bedroom count) and worksheet 2 (each borough), keeps the one-bedroom rows, and **fails the build** if anything looks wrong: a missing borough, a suppressed median or quartiles out of order.
+- `src/lib/stats.ts` ranks boroughs, works out the difference from London and the priciest-to-cheapest gap. Everything is computed at build time, so the browser gets finished numbers.
+- `src/lib/geo.ts` projects the borough outlines into SVG paths at build time, so no mapping library ships to the browser.
 
-To learn more about Next.js, take a look at the following resources:
+## Updating to a newer release
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+ONS publishes this ad hoc table roughly every quarter.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Download the new spreadsheet from the ONS ad hoc releases page and put it in `data/raw/` (the newest `.xlsx` is used).
+2. Update `source.url` in `scripts/build-data.ts` if the page address changed.
+3. Run `npm run data && npm test`. The tests in "the published ONS figures" pin the current numbers on purpose, so update them to match the new release after checking the spreadsheet.
+4. Commit and push. CI rebuilds the site.
 
-## Deploy on Vercel
+## Deploying
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Vercel** (simplest): import the repo, keep the defaults. Vercel detects Next.js and serves the static export.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Netlify**: build command `npm run build`, publish directory `out`.
+
+**GitHub Pages**: build with `NEXT_PUBLIC_BASE_PATH=/<repo-name> npm run build` and publish `out/`.
+
+## Caveats on the data
+
+- The sample is purposive (rents that letting agents and landlords chose to share with Valuation Office Agency Rent Officers), so ONS advises against comparing these figures across periods or between areas too strictly.
+- They are not comparable with the ONS Price Index of Private Rents.
+- Housing Benefit claimants are excluded. Rents are rounded to £1 and counts to 10.
+- The City of London figure rests on about 60 rents.
+
+## Sources and licences
+
+- Rents: Office for National Statistics, *Private Rental Market in London: April 2025 to March 2026*. Crown copyright, [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- Borough outlines: see `data/geo/README.md`.
+- Code: MIT (see `LICENSE`).

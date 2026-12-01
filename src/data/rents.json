@@ -1,0 +1,325 @@
+{
+  "source": {
+    "title": "Private Rental Market in London: April 2025 to March 2026",
+    "period": "April 2025 to March 2026",
+    "publisher": "Office for National Statistics",
+    "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/adhocs/3389privaterentalmarketinlondonapril2025tomarch2026",
+    "file": "ons-private-rental-market-london-apr2025-mar2026.xlsx"
+  },
+  "london": [
+    {
+      "name": "Room",
+      "count": 1540,
+      "mean": 832,
+      "lowerQuartile": 716,
+      "median": 820,
+      "upperQuartile": 921
+    },
+    {
+      "name": "Studio",
+      "count": 2320,
+      "mean": 1381,
+      "lowerQuartile": 1100,
+      "median": 1343,
+      "upperQuartile": 1600
+    },
+    {
+      "name": "One Bedroom",
+      "count": 17310,
+      "mean": 1714,
+      "lowerQuartile": 1350,
+      "median": 1600,
+      "upperQuartile": 1910
+    },
+    {
+      "name": "Two Bedrooms",
+      "count": 23980,
+      "mean": 2098,
+      "lowerQuartile": 1650,
+      "median": 1900,
+      "upperQuartile": 2350
+    },
+    {
+      "name": "Three Bedrooms",
+      "count": 10230,
+      "mean": 2573,
+      "lowerQuartile": 1950,
+      "median": 2300,
+      "upperQuartile": 2892
+    },
+    {
+      "name": "Four or More Bedrooms",
+      "count": 3340,
+      "mean": 3656,
+      "lowerQuartile": 2550,
+      "median": 3200,
+      "upperQuartile": 4100
+    }
+  ],
+  "boroughs": [
+    {
+      "name": "Barking and Dagenham",
+      "count": 240,
+      "mean": 1348,
+      "lowerQuartile": 1250,
+      "median": 1350,
+      "upperQuartile": 1472
+    },
+    {
+      "name": "Barnet",
+      "count": 730,
+      "mean": 1480,
+      "lowerQuartile": 1350,
+      "median": 1486,
+      "upperQuartile": 1600
+    },
+    {
+      "name": "Bexley",
+      "count": 240,
+      "mean": 1253,
+      "lowerQuartile": 1100,
+      "median": 1250,
+      "upperQuartile": 1400
+    },
+    {
+      "name": "Brent",
+      "count": 520,
+      "mean": 1700,
+      "lowerQuartile": 1450,
+      "median": 1695,
+      "upperQuartile": 1900
+    },
+    {
+      "name": "Bromley",
+      "count": 720,
+      "mean": 1303,
+      "lowerQuartile": 1200,
+      "median": 1325,
+      "upperQuartile": 1400
+    },
+    {
+      "name": "Camden",
+      "count": 520,
+      "mean": 1996,
+      "lowerQuartile": 1647,
+      "median": 1925,
+      "upperQuartile": 2253
+    },
+    {
+      "name": "City of London",
+      "count": 60,
+      "mean": 2456,
+      "lowerQuartile": 2100,
+      "median": 2500,
+      "upperQuartile": 2750
+    },
+    {
+      "name": "Croydon",
+      "count": 530,
+      "mean": 1248,
+      "lowerQuartile": 1150,
+      "median": 1250,
+      "upperQuartile": 1350
+    },
+    {
+      "name": "Ealing",
+      "count": 520,
+      "mean": 1611,
+      "lowerQuartile": 1400,
+      "median": 1600,
+      "upperQuartile": 1750
+    },
+    {
+      "name": "Enfield",
+      "count": 260,
+      "mean": 1381,
+      "lowerQuartile": 1300,
+      "median": 1396,
+      "upperQuartile": 1450
+    },
+    {
+      "name": "Greenwich",
+      "count": 760,
+      "mean": 1583,
+      "lowerQuartile": 1350,
+      "median": 1600,
+      "upperQuartile": 1750
+    },
+    {
+      "name": "Hackney",
+      "count": 390,
+      "mean": 2016,
+      "lowerQuartile": 1745,
+      "median": 2000,
+      "upperQuartile": 2250
+    },
+    {
+      "name": "Hammersmith and Fulham",
+      "count": 540,
+      "mean": 1941,
+      "lowerQuartile": 1650,
+      "median": 1850,
+      "upperQuartile": 2150
+    },
+    {
+      "name": "Haringey",
+      "count": 290,
+      "mean": 1643,
+      "lowerQuartile": 1450,
+      "median": 1600,
+      "upperQuartile": 1800
+    },
+    {
+      "name": "Harrow",
+      "count": 240,
+      "mean": 1410,
+      "lowerQuartile": 1300,
+      "median": 1400,
+      "upperQuartile": 1500
+    },
+    {
+      "name": "Havering",
+      "count": 310,
+      "mean": 1258,
+      "lowerQuartile": 1128,
+      "median": 1250,
+      "upperQuartile": 1400
+    },
+    {
+      "name": "Hillingdon",
+      "count": 360,
+      "mean": 1277,
+      "lowerQuartile": 1160,
+      "median": 1300,
+      "upperQuartile": 1377
+    },
+    {
+      "name": "Hounslow",
+      "count": 280,
+      "mean": 1569,
+      "lowerQuartile": 1350,
+      "median": 1550,
+      "upperQuartile": 1739
+    },
+    {
+      "name": "Islington",
+      "count": 690,
+      "mean": 2082,
+      "lowerQuartile": 1750,
+      "median": 2000,
+      "upperQuartile": 2300
+    },
+    {
+      "name": "Kensington and Chelsea",
+      "count": 510,
+      "mean": 2762,
+      "lowerQuartile": 2200,
+      "median": 2578,
+      "upperQuartile": 3250
+    },
+    {
+      "name": "Kingston upon Thames",
+      "count": 360,
+      "mean": 1379,
+      "lowerQuartile": 1250,
+      "median": 1400,
+      "upperQuartile": 1500
+    },
+    {
+      "name": "Lambeth",
+      "count": 630,
+      "mean": 1903,
+      "lowerQuartile": 1600,
+      "median": 1825,
+      "upperQuartile": 2150
+    },
+    {
+      "name": "Lewisham",
+      "count": 1130,
+      "mean": 1456,
+      "lowerQuartile": 1300,
+      "median": 1450,
+      "upperQuartile": 1600
+    },
+    {
+      "name": "Merton",
+      "count": 270,
+      "mean": 1599,
+      "lowerQuartile": 1400,
+      "median": 1600,
+      "upperQuartile": 1750
+    },
+    {
+      "name": "Newham",
+      "count": 1050,
+      "mean": 1648,
+      "lowerQuartile": 1500,
+      "median": 1675,
+      "upperQuartile": 1785
+    },
+    {
+      "name": "Redbridge",
+      "count": 360,
+      "mean": 1384,
+      "lowerQuartile": 1250,
+      "median": 1400,
+      "upperQuartile": 1500
+    },
+    {
+      "name": "Richmond upon Thames",
+      "count": 300,
+      "mean": 1667,
+      "lowerQuartile": 1400,
+      "median": 1625,
+      "upperQuartile": 1800
+    },
+    {
+      "name": "Southwark",
+      "count": 880,
+      "mean": 1847,
+      "lowerQuartile": 1550,
+      "median": 1800,
+      "upperQuartile": 2100
+    },
+    {
+      "name": "Sutton",
+      "count": 450,
+      "mean": 1248,
+      "lowerQuartile": 1150,
+      "median": 1260,
+      "upperQuartile": 1350
+    },
+    {
+      "name": "Tower Hamlets",
+      "count": 730,
+      "mean": 1953,
+      "lowerQuartile": 1700,
+      "median": 1850,
+      "upperQuartile": 2125
+    },
+    {
+      "name": "Waltham Forest",
+      "count": 550,
+      "mean": 1403,
+      "lowerQuartile": 1250,
+      "median": 1400,
+      "upperQuartile": 1550
+    },
+    {
+      "name": "Wandsworth",
+      "count": 1170,
+      "mean": 1982,
+      "lowerQuartile": 1650,
+      "median": 1900,
+      "upperQuartile": 2250
+    },
+    {
+      "name": "Westminster",
+      "count": 730,
+      "mean": 2612,
+      "lowerQuartile": 2218,
+      "median": 2552,
+      "upperQuartile": 2925
+    }
+  ]
+}
