@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { MapShapes } from "@/lib/geo";
 import { count, money, vsLondon } from "@/lib/format";
 import { useTooltip } from "./Tooltip";
@@ -72,12 +72,49 @@ export function VisualShort({ data }: { data: ShortData }) {
   const [playing, setPlaying] = useState(false);
   const [begun, setBegun] = useState(false);
   const [captions, setCaptions] = useState(true);
+  const [sound, setSound] = useState(true);
+  const canSpeak = useCanSpeak();
   const reduced = useReducedMotion();
   const tRef = useRef(Infinity);
   const setTime = useCallback((v: number) => {
     tRef.current = v;
     setT(v);
   }, []);
+  const voiceOn = sound && canSpeak;
+
+  // Narration. While the voice reads a chapter, the clock waits for it at the chapter's end,
+  // so slow and fast voices both stay in step. `spoken` is the sentence the voice is on.
+  const speaking = useRef(false);
+  const [spoken, setSpoken] = useState<number | null>(null);
+  useEffect(() => {
+    if (!playing || !voiceOn) return;
+    const synth = window.speechSynthesis;
+    const { starts } = timing[cur];
+    const now = Number.isFinite(tRef.current) ? tRef.current : 0;
+    if (now >= timing[cur].duration - 1) return; // chapter already read; let the clock move on
+    const from = Math.max(0, starts.findLastIndex((st) => now >= st));
+    const sentences = chapters[cur].sentences.slice(from);
+    const text = sentences.join(" ");
+    const offsets = sentences.map((_, i) => sentences.slice(0, i).join(" ").length + (i ? 1 : 0));
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-GB";
+    const voice = synth.getVoices().find((v) => v.lang === "en-GB") ?? synth.getVoices().find((v) => v.lang.startsWith("en"));
+    if (voice) u.voice = voice;
+    u.onboundary = (e) => setSpoken(from + Math.max(0, offsets.findLastIndex((o) => e.charIndex >= o)));
+    const done = () => { speaking.current = false; setSpoken(null); };
+    u.onend = done;
+    u.onerror = done;
+    try {
+      synth.cancel();
+      speaking.current = true;
+      setSpoken(from);
+      synth.speak(u);
+    } catch {
+      // No voice after all: carry on silently on the reading timer.
+      done();
+    }
+    return () => { speaking.current = false; synth.cancel(); };
+  }, [playing, voiceOn, cur, timing, chapters]);
 
   // The clock: advances t while playing, and moves on at the end of each chapter.
   useEffect(() => {
@@ -87,9 +124,10 @@ export function VisualShort({ data }: { data: ShortData }) {
     const tick = (now: number) => {
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
+      const end = timing[cur].duration;
       const next = (Number.isFinite(tRef.current) ? tRef.current : 0) + dt;
-      if (next < timing[cur].duration) {
-        setTime(next);
+      if (next < end || speaking.current) {
+        setTime(Math.min(next, end - 0.001));
         raf = requestAnimationFrame(tick);
       } else if (cur < chapters.length - 1) {
         setTime(0);
@@ -122,9 +160,10 @@ export function VisualShort({ data }: { data: ShortData }) {
   };
 
   const sceneT = reduced || !Number.isFinite(t) || t >= timing[cur].duration ? Infinity : t;
-  const sentence = begun
+  const timed = begun
     ? Math.max(0, timing[cur].starts.findLastIndex((s) => (Number.isFinite(t) ? t : Infinity) >= s))
     : 0;
+  const sentence = voiceOn && playing && spoken != null ? spoken : timed;
 
   return (
     <section className={`vs${playing ? " vs-playing" : ""}`} aria-roledescription="slideshow" aria-label="What a one-bed costs in London">
@@ -153,6 +192,15 @@ export function VisualShort({ data }: { data: ShortData }) {
           <button type="button" onClick={() => go(cur + 1)} aria-label="Next" disabled={cur === chapters.length - 1}>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5" /></svg>
           </button>
+          {canSpeak && (
+            <button type="button" onClick={() => setSound(!sound)} aria-pressed={sound} aria-label={sound ? "Narration on" : "Narration off"}>
+              {sound ? (
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 5.5h1.6L8.5 2.7v10.6L5.1 10.5H3.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM10.6 6.5a2.5 2.5 0 0 1 0 3M12.9 5a5 5 0 0 1 0 6" /></svg>
+              ) : (
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 5.5h1.6L8.5 2.7v10.6L5.1 10.5H3.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM10.5 6l3.5 4M14 6l-3.5 4" /></svg>
+              )}
+            </button>
+          )}
           <button type="button" className="vs-cc" aria-pressed={captions} aria-label="Captions" onClick={() => setCaptions(!captions)}>CC</button>
         </div>
 
@@ -179,6 +227,12 @@ export function VisualShort({ data }: { data: ShortData }) {
       </div>
     </section>
   );
+}
+
+/** True where the browser can read text aloud (the Web Speech API); false while rendering on the server. */
+const noSubscribe = () => () => {};
+function useCanSpeak() {
+  return useSyncExternalStore(noSubscribe, () => "speechSynthesis" in window, () => false);
 }
 
 function useReducedMotion() {

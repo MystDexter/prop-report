@@ -5,7 +5,7 @@ Median monthly rent for a one-bedroom home in each of London's 33 boroughs, Apri
 It has two views:
 
 - **Dashboard** (`/`): headline figures, a borough lookup linked to the map and ranking, London rents by home size, and the full table.
-- **Watch** (`/watch/`): a 45-second animated tour in six chapters, with captions and chapter controls.
+- **Watch** (`/watch/`): a 45-second animated tour in six chapters, with captions, chapter controls and spoken narration (the browser's built-in Web Speech voice; it can be switched off, and the tour plays silently where no voice is available).
 
 Built with Next.js (static export), TypeScript and d3-geo. The site is plain static files: no server, no API keys.
 
