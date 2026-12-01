@@ -93,7 +93,9 @@ h2 { font-size: 20px; font-weight: 600; margin: 48px 0 4px; }
 .map path { stroke: var(--bg); stroke-width: 1.2; cursor: pointer; transition: fill-opacity .2s; }
 .map path.is-picked { stroke: var(--fg); stroke-width: 3; }
 .map path:hover { stroke: var(--fg); stroke-width: 2.4; }
-.map path:focus-visible { outline: none; stroke: var(--accent); stroke-width: 3; }
+/* No square focus box on click; keyboard focus gets an outline traced along the borough itself. */
+.map path:focus { outline: none; }
+.map path:focus-visible { stroke: var(--fg); stroke-width: 3; stroke-dasharray: 6 3; }
 .legend { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
 .legend i { width: 180px; max-width: 40%; height: 8px; border-radius: 4px; background: linear-gradient(to right, color-mix(in srgb, var(--accent) 12%, transparent), var(--accent)); }
 

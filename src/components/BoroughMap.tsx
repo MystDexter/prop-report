@@ -27,7 +27,7 @@ export function BoroughMap({ map, boroughs, picked, onPick }: Props) {
       <svg
         viewBox={`0 0 ${map.width} ${map.height}`}
         role="img"
-        aria-label={`Map of London boroughs shaded by median one-bedroom rent, from ${money(lo)} to ${money(hi)} a month. The darkest are in central and west London.`}
+        aria-label={`Map of London boroughs shaded by median one-bedroom rent, from ${money(lo)} to ${money(hi)} a month. The most strongly coloured are in central and west London.`}
       >
         {shapes.map((s) => {
           const b = byName.get(s.name);

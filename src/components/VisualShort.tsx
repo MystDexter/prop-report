@@ -220,7 +220,7 @@ function useChapters(d: ShortData): Chapter[] {
       {
         label: "Across the city",
         headline: "Rents run highest in central and west London",
-        sentences: ["Each borough is shaded by its median one-bed rent.", "The darker the borough, the more you pay."],
+        sentences: ["Each borough is coloured by its median one-bed rent.", "The stronger the colour, the more you pay."],
         source: "Median monthly rent, one-bedroom homes, by borough. " + src,
         scene: (t, cue) => <ShortMap d={d} t={t} cue={cue} />,
       },
@@ -289,7 +289,7 @@ function ShortMap({ d, t, cue }: { d: ShortData; t: number; cue: (w: string) => 
   const byName = new Map(d.boroughs.map((b) => [b.name, b]));
   const meds = d.boroughs.map((b) => b.median);
   const lo = Math.min(...meds), hi = Math.max(...meds);
-  const start = cue("shaded");
+  const start = cue("coloured");
   return (
     <div className="vs-fill vs-mapbox" ref={hostRef}>
       <svg viewBox={`0 0 ${d.map.width} ${d.map.height}`} preserveAspectRatio="xMidYMid meet" role="img"
@@ -306,7 +306,7 @@ function ShortMap({ d, t, cue }: { d: ShortData; t: number; cue: (w: string) => 
           );
         })}
       </svg>
-      <div className="legend" style={{ opacity: moved(t, cue("darker"), 0.4) }} aria-hidden="true">
+      <div className="legend" style={{ opacity: moved(t, cue("stronger"), 0.4) }} aria-hidden="true">
         <span>{money(lo)}</span><i /><span>{money(hi)}</span>
       </div>
       {node}

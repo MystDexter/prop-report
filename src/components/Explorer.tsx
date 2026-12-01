@@ -39,7 +39,7 @@ export function Explorer({ boroughs, map, londonMedian }: Props) {
         </section>
         <section aria-labelledby="map-heading">
           <h2 id="map-heading">Median one-bed rent by borough</h2>
-          <p className="sub">Darker boroughs cost more. Tap a borough to look it up.</p>
+          <p className="sub">The stronger the colour, the higher the rent. Tap a borough to look it up.</p>
           <BoroughMap map={map} boroughs={boroughs} picked={picked} onPick={setPicked} />
         </section>
       </div>
