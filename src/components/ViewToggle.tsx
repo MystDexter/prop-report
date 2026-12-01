@@ -10,7 +10,7 @@ export function ViewToggle() {
   return (
     <nav className="toggle" aria-label="View">
       <Link href="/" aria-current={watching ? undefined : "page"}>Dashboard</Link>
-      <Link href="/watch/" aria-current={watching ? "page" : undefined}>Watch · about 45s</Link>
+      <Link href="/watch/" aria-current={watching ? "page" : undefined}>Watch</Link>
     </nav>
   );
 }

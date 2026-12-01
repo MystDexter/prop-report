@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { ViewToggle } from "@/components/ViewToggle";
 import rents from "@/data/rents.json";
