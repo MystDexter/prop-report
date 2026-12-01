@@ -25,7 +25,15 @@ export interface ShortData {
   boroughCount: number;
   cityCount: number;
   /** Figures as the captions say them: rounded the way a person would. */
-  said: { london: number; kc: number; westminster: number; bottom: number; spread: number; gapYear: number; ratioWords: string };
+  said: {
+    london: number;
+    kc: number;
+    westminster: number;
+    bottom: number;
+    spread: number;
+    gapYear: number;
+    ratioWords: string;
+  };
   /** Ranked, priciest first. */
   boroughs: ShortBorough[];
   /** Filled in by the page; the narration script doesn't need it. */
@@ -33,9 +41,12 @@ export interface ShortData {
 }
 
 /** Everything the Watch view needs, worked out at build time from the ONS data. */
-export function buildShortData(file: RentsFile = rents as RentsFile): ShortData {
+export function buildShortData(
+  file: RentsFile = rents as RentsFile,
+): ShortData {
   const { boroughs, summary: s, source } = prepare(file);
-  const median = (name: string) => boroughs.find((b) => b.name === name)?.median ?? 0;
+  const median = (name: string) =>
+    boroughs.find((b) => b.name === name)?.median ?? 0;
   return {
     period: source.period,
     londonMedian: s.londonMedian,
@@ -58,7 +69,12 @@ export function buildShortData(file: RentsFile = rents as RentsFile): ShortData 
       gapYear: roundTo(s.spread * 12, 100),
       ratioWords: ratioWords(s.top.median / s.bottom.median),
     },
-    boroughs: boroughs.map((b) => ({ name: b.name, median: b.median, count: b.count, vsLondonPct: b.vsLondonPct })),
+    boroughs: boroughs.map((b) => ({
+      name: b.name,
+      median: b.median,
+      count: b.count,
+      vsLondonPct: b.vsLondonPct,
+    })),
   };
 }
 
@@ -72,12 +88,17 @@ export function chapterSentences(d: ShortData): string[][] {
       `Across London, a typical one-bed rents for about ${money(d.said.london)} a month.`,
       "But which borough you live in changes that a lot.",
     ],
-    ["Each borough is coloured by its median one-bed rent.", "The stronger the colour, the more you pay."],
+    [
+      "Each borough is coloured by its median one-bed rent.",
+      "The stronger the colour, the more you pay.",
+    ],
     [
       `Kensington and Chelsea leads at about ${money(d.said.kc)} a month.`,
       `Westminster is close behind at about ${money(d.said.westminster)}.`,
     ],
-    [`At the other end, ${d.bottomNames} each sit at about ${money(d.said.bottom)} a month.`],
+    [
+      `At the other end, ${d.bottomNames} each sit at about ${money(d.said.bottom)} a month.`,
+    ],
     [
       `So the priciest borough costs ${d.said.ratioWords} as much as the cheapest.`,
       `That is a gap of about ${money(d.said.spread)} a month, or about ${money(d.said.gapYear)} a year.`,
