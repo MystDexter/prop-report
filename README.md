@@ -2,6 +2,8 @@
 
 Median monthly rent for a one-bedroom home in each of London's 33 boroughs, April 2025 to March 2026, from official ONS figures. Mapped, ranked and compared.
 
+**Live site: [prop-report.vercel.app](https://prop-report.vercel.app/)** · [Watch the 45-second tour](https://prop-report.vercel.app/watch/)
+
 **The finding:** a one-bed in Kensington and Chelsea costs a median £2,578 a month, about 2.1 times the £1,250 in Havering, Bexley and Croydon. Only 14 of 33 boroughs sit above the London median of £1,600.
 
 ![The dashboard: headline figures and the summary of London one-bed rents](docs/screenshots/dashboard.png)
