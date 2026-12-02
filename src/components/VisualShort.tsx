@@ -59,7 +59,7 @@ export function VisualShort({ data, narration }: { data: ShortData & { map: MapS
   const [t, setT] = useState(Infinity);
   const [playing, setPlaying] = useState(false);
   const [begun, setBegun] = useState(false);
-  const [captions, setCaptions] = useState(true);
+  const [captions, setCaptions] = useState(false); // captions start off; the CC button turns them on
   const [sound, setSound] = useState(true);
   const canSpeak = useCanSpeak();
   const reduced = useReducedMotion();

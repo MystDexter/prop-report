@@ -17,11 +17,8 @@ export default function Dashboard() {
         <p className="kicker">London private rents · {source.period}</p>
         <h1>What a one-bed costs in London</h1>
         <p className="lede">
-          The median one-bedroom home in London rents for <b className="num">{money(s.londonMedian)}</b> a month.
-          The priciest borough, <b>{joinNames(s.top.names)}</b>, asks <b className="num">{money(s.top.median)}</b>,
-          about <b className="num">{s.ratio.toFixed(1)}</b> times the <b className="num">{money(s.bottom.median)}</b> you
-          would pay in <b>{joinNames(s.bottom.names)}</b>. <b className="num">{s.aboveLondon}</b> of
-          the {s.boroughCount} boroughs sit above the London figure.
+          See how the cost of a one-bed varies across London&apos;s {s.boroughCount} boroughs: mapped, ranked and compared
+          using official ONS rent figures.
         </p>
 
         <div className="tiles">
