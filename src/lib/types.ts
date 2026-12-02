@@ -18,18 +18,20 @@ export interface RentsFile {
   };
   /** London-wide figures by bedroom category. */
   london: RentRow[];
-  /** One-bedroom figures, one row per borough. */
+  /** One-bedroom figures, one row per borough (the Watch view's data). */
   boroughs: RentRow[];
+  /** Every home size, in ONS order, one row per borough. Suppressed figures are null. */
+  bedrooms: { category: string; boroughs: RentRow[] }[];
 }
 
-/** A borough with every figure present, as the charts use it. */
+/** A borough with a median, as the charts use it. Quartiles can be missing for very small samples. */
 export interface Borough {
   name: string;
   count: number;
   mean: number;
-  lq: number;
+  lq: number | null;
   median: number;
-  uq: number;
+  uq: number | null;
   rank: number;
   /** Median as a whole-number percentage above (+) or below (-) the London one-bed median. */
   vsLondonPct: number;

@@ -10,7 +10,7 @@ Median monthly rent for a one-bedroom home in each of London's 33 boroughs, Apri
 
 It has two views:
 
-- **Dashboard** (`/`): headline figures, a borough lookup linked to the map and ranking, London rents by home size, and the full table.
+- **Dashboard** (`/`): headline figures, a borough lookup linked to the map and ranking, London rents by home size, and the full table. A switch shows any home size, from a room to four or more bedrooms, and the choice is kept in the address (`?size=two-bed`) so links open the same view.
 - **Watch** (`/watch/`): a 45-second animated tour in six chapters, with captions, chapter controls and spoken narration (recorded with ElevenLabs, see below; it can be switched off).
 
 | Borough lookup, linked to the map (dark mode) | The Watch view |

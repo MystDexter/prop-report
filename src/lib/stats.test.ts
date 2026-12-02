@@ -113,3 +113,29 @@ describe("borough outlines", () => {
     expect(shapes).toEqual(boroughs);
   });
 });
+
+describe("home sizes", () => {
+  it("prepares every ONS home size, leaving out boroughs with no published figure", async () => {
+    const { prepareSizes, SIZES } = await import("./stats");
+    const sizes = prepareSizes(file);
+    expect(sizes.map((s) => s.slug)).toEqual(SIZES.map((s) => s.slug));
+    for (const s of sizes) {
+      expect(s.boroughs.length + s.missing.length).toBe(33);
+      expect(s.boroughs.every((b) => b.median > 0)).toBe(true);
+    }
+    const room = sizes.find((s) => s.slug === "room")!;
+    expect(room.missing).toEqual(["City of London"]);
+    // Small samples are flagged; a median can come without quartiles.
+    expect(room.smallSample.length).toBeGreaterThan(0);
+    expect(room.boroughs.some((b) => b.lq == null)).toBe(true);
+  });
+
+  it("keeps the one-bed figures the site has always shown", async () => {
+    const { prepareSizes } = await import("./stats");
+    const oneBed = prepareSizes(file).find((s) => s.slug === "one-bed")!;
+    expect(oneBed.summary.londonMedian).toBe(1600);
+    expect(oneBed.summary.top.median).toBe(2578);
+    expect(oneBed.missing).toEqual([]);
+    expect(oneBed.smallSample).toEqual(["City of London"]);
+  });
+});

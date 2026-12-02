@@ -8,12 +8,16 @@ import { useTooltip } from "./Tooltip";
 interface Props {
   map: MapShapes;
   boroughs: Borough[];
+  /** The home size in words, e.g. "a one-bed". */
+  noun: string;
+  smallSample: string[];
   picked: string | null;
   onPick: (name: string) => void;
 }
 
-/** London boroughs shaded by median one-bed rent. */
-export function BoroughMap({ map, boroughs, picked, onPick }: Props) {
+/** London boroughs shaded by median rent for one home size. */
+export function BoroughMap({ map, boroughs, noun, smallSample, picked, onPick }: Props) {
+  const small = new Set(smallSample);
   const { hostRef, show, hide, node } = useTooltip();
   const byName = new Map(boroughs.map((b) => [b.name, b]));
   const meds = boroughs.map((b) => b.median);
@@ -27,27 +31,34 @@ export function BoroughMap({ map, boroughs, picked, onPick }: Props) {
       <svg
         viewBox={`0 0 ${map.width} ${map.height}`}
         role="img"
-        aria-label={`Map of London boroughs shaded by median one-bedroom rent, from ${money(lo)} to ${money(hi)} a month. The most strongly coloured are in central and west London.`}
+        aria-label={`Map of London boroughs shaded by median monthly rent for ${noun}, from ${money(lo)} to ${money(hi)}.`}
       >
         {shapes.map((s) => {
           const b = byName.get(s.name);
           const tip = b
-            ? { title: b.name, lines: [`Median ${money(b.median)} a month`, vsLondon(b.vsLondonPct), `${count(b.count)} rents recorded`] }
-            : { title: s.name, lines: ["No figure"] };
+            ? {
+                title: b.name,
+                lines: [
+                  `Median ${money(b.median)} a month`,
+                  vsLondon(b.vsLondonPct),
+                  `${count(b.count)} rents recorded${small.has(b.name) ? ", so read loosely" : ""}`,
+                ],
+              }
+            : { title: s.name, lines: ["No figure: too few rents recorded"] };
           return (
             <path
               key={s.name}
               d={s.d}
               className={s.name === picked ? "is-picked" : undefined}
               style={{ fill: b ? "var(--accent)" : "var(--mark-muted)", fillOpacity: b ? opacity(b.median) : 0.3 }}
-              tabIndex={b ? 0 : -1}
-              aria-label={b ? `${b.name}, ${money(b.median)}` : s.name}
+              tabIndex={0}
+              aria-label={b ? `${b.name}, ${money(b.median)}` : `${s.name}, no figure`}
               onPointerMove={(e) => show(e, tip)}
               onPointerLeave={hide}
               onFocus={(e) => show(e, tip)}
               onBlur={hide}
-              onClick={() => b && onPick(b.name)}
-              onKeyDown={(e) => { if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onPick(b.name); } }}
+              onClick={() => onPick(s.name)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(s.name); } }}
             />
           );
         })}

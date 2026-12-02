@@ -63,6 +63,7 @@ export async function GET() {
           </div>
         </div>
         <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "flex-end" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- satori draws plain <img>; next/image doesn't apply */}
           <img src={map.src} width={mapWidth} height={Math.round(mapWidth * map.ratio)} alt="" />
         </div>
       </div>

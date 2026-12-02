@@ -10,9 +10,9 @@ export function rankBoroughs(rows: RentRow[], londonMedian: number): Borough[] {
       name: r.name,
       count: r.count ?? 0,
       mean: r.mean ?? r.median!,
-      lq: r.lowerQuartile ?? r.median!,
+      lq: r.lowerQuartile,
       median: r.median!,
-      uq: r.upperQuartile ?? r.median!,
+      uq: r.upperQuartile,
     }))
     .sort((a, b) => b.median - a.median || b.mean - a.mean)
     .map((r, i) => ({
@@ -43,6 +43,55 @@ export function summarise(boroughs: Borough[], londonMedian: number, londonCount
     boroughCount: boroughs.length,
   };
 }
+
+/** How each ONS home size is named on the page and in the address bar. */
+export const SIZES = [
+  { category: "Room", slug: "room", tab: "Room", noun: "a room" },
+  { category: "Studio", slug: "studio", tab: "Studio", noun: "a studio" },
+  { category: ONE_BED, slug: "one-bed", tab: "1 bed", noun: "a one-bed" },
+  { category: "Two Bedrooms", slug: "two-bed", tab: "2 bed", noun: "a two-bed" },
+  { category: "Three Bedrooms", slug: "three-bed", tab: "3 bed", noun: "a three-bed" },
+  { category: "Four or More Bedrooms", slug: "four-plus-bed", tab: "4+ bed", noun: "a four-bed-plus home" },
+] as const;
+
+export type SizeSlug = (typeof SIZES)[number]["slug"];
+export const DEFAULT_SIZE: SizeSlug = "one-bed";
+
+/** Below this many recorded rents, a borough's figure is flagged as resting on a small sample. */
+export const SMALL_SAMPLE = 100;
+
+export interface SizeData {
+  slug: SizeSlug;
+  tab: string;
+  noun: string;
+  category: string;
+  boroughs: Borough[];
+  summary: Summary;
+  /** Boroughs ONS gave no figure for, at this size. */
+  missing: string[];
+  /** Boroughs whose figure rests on fewer than SMALL_SAMPLE rents. */
+  smallSample: string[];
+}
+
+/** Rankings and headline figures for one home size. */
+export function prepareSize(file: RentsFile, size: (typeof SIZES)[number]): SizeData {
+  const london = file.london.find((r) => r.name === size.category);
+  const rows = file.bedrooms.find((b) => b.category === size.category)?.boroughs;
+  if (!london || london.median == null || !rows) throw new Error(`No data for ${size.category}`);
+  const boroughs = rankBoroughs(rows, london.median);
+  return {
+    slug: size.slug,
+    tab: size.tab,
+    noun: size.noun,
+    category: size.category,
+    boroughs,
+    summary: summarise(boroughs, london.median, london.count ?? 0),
+    missing: rows.filter((r) => r.median == null).map((r) => r.name),
+    smallSample: boroughs.filter((b) => b.count < SMALL_SAMPLE).map((b) => b.name),
+  };
+}
+
+export const prepareSizes = (file: RentsFile) => SIZES.map((size) => prepareSize(file, size));
 
 /** Everything the pages need, worked out once at build time. */
 export function prepare(file: RentsFile) {
