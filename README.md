@@ -37,6 +37,7 @@ npm run dev        # http://localhost:3000
 | Command | What it does |
 | --- | --- |
 | `npm run data` | Reads the ONS spreadsheet in `data/raw/` and writes `src/data/rents.json` |
+| `npm run geo -- <file>` | Rebuilds the borough outlines from the ONS boundaries GeoJSON |
 | `npm run narration` | Records the Watch view's narration with ElevenLabs (needs `.env.local`) |
 | `npm test` | Unit tests for the calculations, plus checks against the published figures |
 | `npm run build` | Runs `data`, then builds the static site into `out/` |
@@ -92,6 +93,6 @@ On hosts other than Vercel, set `NEXT_PUBLIC_SITE_URL` (for example `https://exa
 ## Sources and licences
 
 - Rents: Office for National Statistics, *Private Rental Market in London: April 2025 to March 2026*. Crown copyright, [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
-- Borough outlines: see `data/geo/README.md`.
+- Borough outlines: Office for National Statistics, *Local Authority Districts (December 2025) Boundaries UK BSC*. Contains OS data © Crown copyright and database right 2025. Open Government Licence v3.0. See `data/geo/README.md`.
 - Fonts: JetBrains Mono, SIL Open Font License.
 - Code: MIT (see `LICENSE`).

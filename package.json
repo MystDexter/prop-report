@@ -10,7 +10,8 @@
     "test": "vitest run",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "narration": "tsx --env-file-if-exists=.env.local scripts/build-narration.ts"
+    "narration": "tsx --env-file-if-exists=.env.local scripts/build-narration.ts",
+    "geo": "tsx scripts/build-geo.ts"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

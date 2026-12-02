@@ -128,7 +128,13 @@ th:nth-child(2), td:nth-child(2) { text-align: left; }
 .notes { margin-top: 48px; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .notes summary { cursor: pointer; color: var(--fg); font-size: 16px; }
 .notes li { margin-bottom: 6px; }
-.site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; padding: 20px 0 32px; }
+.site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; padding: 20px 0 32px; }
+.footer-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 32px; flex-wrap: wrap; }
+.footer-row p { margin: 0; max-width: 60ch; }
+.credit { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.credit a { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--muted); opacity: .75; transition: opacity .15s, color .15s; }
+.credit a:hover, .credit a:focus-visible { opacity: 1; color: var(--fg); }
+.credit svg { width: 15px; height: 15px; fill: currentColor; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

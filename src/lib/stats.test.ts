@@ -104,3 +104,12 @@ describe("toSpoken", () => {
     expect(spoken[map[caption.indexOf("£")]]).toBe("1");
   });
 });
+
+describe("borough outlines", () => {
+  it("has one shape for every borough in the rent data, with matching names", async () => {
+    const geo = (await import("../../data/geo/london-boroughs.json")).default as { features: { properties: { borough: string } }[] };
+    const shapes = geo.features.map((f) => f.properties.borough).sort();
+    const boroughs = file.boroughs.map((b) => b.name).sort();
+    expect(shapes).toEqual(boroughs);
+  });
+});
