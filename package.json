@@ -11,7 +11,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "narration": "tsx --env-file-if-exists=.env.local scripts/build-narration.ts",
-    "geo": "tsx scripts/build-geo.ts"
+    "geo": "tsx scripts/build-geo.ts",
+    "points": "tsx scripts/build-points.ts",
+    "commute": "node --env-file-if-exists=.env.local scripts/build-commute.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

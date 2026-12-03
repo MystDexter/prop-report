@@ -1,0 +1,203 @@
+{
+  "note": "Area centroid of each borough outline (WGS84). Used as the start point for commute times.",
+  "points": [
+    {
+      "borough": "City of London",
+      "code": "E09000001",
+      "lat": 51.5147,
+      "lon": -0.092
+    },
+    {
+      "borough": "Barking and Dagenham",
+      "code": "E09000002",
+      "lat": 51.545,
+      "lon": 0.1333
+    },
+    {
+      "borough": "Barnet",
+      "code": "E09000003",
+      "lat": 51.616,
+      "lon": -0.21
+    },
+    {
+      "borough": "Bexley",
+      "code": "E09000004",
+      "lat": 51.4589,
+      "lon": 0.1404
+    },
+    {
+      "borough": "Brent",
+      "code": "E09000005",
+      "lat": 51.5585,
+      "lon": -0.268
+    },
+    {
+      "borough": "Bromley",
+      "code": "E09000006",
+      "lat": 51.3719,
+      "lon": 0.0516
+    },
+    {
+      "borough": "Camden",
+      "code": "E09000007",
+      "lat": 51.5462,
+      "lon": -0.1577
+    },
+    {
+      "borough": "Croydon",
+      "code": "E09000008",
+      "lat": 51.3555,
+      "lon": -0.0871
+    },
+    {
+      "borough": "Ealing",
+      "code": "E09000009",
+      "lat": 51.5225,
+      "lon": -0.3312
+    },
+    {
+      "borough": "Enfield",
+      "code": "E09000010",
+      "lat": 51.6509,
+      "lon": -0.0871
+    },
+    {
+      "borough": "Greenwich",
+      "code": "E09000011",
+      "lat": 51.4728,
+      "lon": 0.0565
+    },
+    {
+      "borough": "Hackney",
+      "code": "E09000012",
+      "lat": 51.5523,
+      "lon": -0.0634
+    },
+    {
+      "borough": "Hammersmith and Fulham",
+      "code": "E09000013",
+      "lat": 51.4966,
+      "lon": -0.2216
+    },
+    {
+      "borough": "Haringey",
+      "code": "E09000014",
+      "lat": 51.5901,
+      "lon": -0.1078
+    },
+    {
+      "borough": "Harrow",
+      "code": "E09000015",
+      "lat": 51.5979,
+      "lon": -0.3412
+    },
+    {
+      "borough": "Havering",
+      "code": "E09000016",
+      "lat": 51.5644,
+      "lon": 0.221
+    },
+    {
+      "borough": "Hillingdon",
+      "code": "E09000017",
+      "lat": 51.5412,
+      "lon": -0.4457
+    },
+    {
+      "borough": "Hounslow",
+      "code": "E09000018",
+      "lat": 51.4682,
+      "lon": -0.3674
+    },
+    {
+      "borough": "Islington",
+      "code": "E09000019",
+      "lat": 51.5482,
+      "lon": -0.1101
+    },
+    {
+      "borough": "Kensington and Chelsea",
+      "code": "E09000020",
+      "lat": 51.5013,
+      "lon": -0.1923
+    },
+    {
+      "borough": "Kingston upon Thames",
+      "code": "E09000021",
+      "lat": 51.3879,
+      "lon": -0.2875
+    },
+    {
+      "borough": "Lambeth",
+      "code": "E09000022",
+      "lat": 51.453,
+      "lon": -0.1182
+    },
+    {
+      "borough": "Lewisham",
+      "code": "E09000023",
+      "lat": 51.4484,
+      "lon": -0.0202
+    },
+    {
+      "borough": "Merton",
+      "code": "E09000024",
+      "lat": 51.4101,
+      "lon": -0.1972
+    },
+    {
+      "borough": "Newham",
+      "code": "E09000025",
+      "lat": 51.5283,
+      "lon": 0.0365
+    },
+    {
+      "borough": "Redbridge",
+      "code": "E09000026",
+      "lat": 51.5856,
+      "lon": 0.0757
+    },
+    {
+      "borough": "Richmond upon Thames",
+      "code": "E09000027",
+      "lat": 51.4421,
+      "lon": -0.3129
+    },
+    {
+      "borough": "Southwark",
+      "code": "E09000028",
+      "lat": 51.4731,
+      "lon": -0.0749
+    },
+    {
+      "borough": "Sutton",
+      "code": "E09000029",
+      "lat": 51.3621,
+      "lon": -0.1781
+    },
+    {
+      "borough": "Tower Hamlets",
+      "code": "E09000030",
+      "lat": 51.5171,
+      "lon": -0.0352
+    },
+    {
+      "borough": "Waltham Forest",
+      "code": "E09000031",
+      "lat": 51.594,
+      "lon": -0.0124
+    },
+    {
+      "borough": "Wandsworth",
+      "code": "E09000032",
+      "lat": 51.4514,
+      "lon": -0.1867
+    },
+    {
+      "borough": "Westminster",
+      "code": "E09000033",
+      "lat": 51.5139,
+      "lon": -0.1611
+    }
+  ]
+}
