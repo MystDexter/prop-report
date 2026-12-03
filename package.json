@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "data": "tsx scripts/build-data.ts",
+    "data": "tsx scripts/build-data.ts && tsx scripts/build-earnings.ts",
     "prebuild": "npm run data",
     "build": "next build",
     "test": "vitest run",

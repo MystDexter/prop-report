@@ -1,6 +1,6 @@
-import type { RentsFile } from "@/lib/types";
+import type { EarningsFile, RentsFile } from "@/lib/types";
 
-export function DataNotes({ source }: { source: RentsFile["source"] }) {
+export function DataNotes({ source, earnings }: { source: RentsFile["source"]; earnings?: EarningsFile["source"] }) {
   return (
     <details className="notes" id="notes">
       <summary>About this data</summary>
@@ -19,6 +19,23 @@ export function DataNotes({ source }: { source: RentsFile["source"] }) {
         <li>Where ONS recorded too few rents for a borough and home size, it publishes no figure, or a median without quartiles. Figures resting on fewer than 100 rents are marked with an asterisk.</li>
         <li>Rents are rounded to the nearest £1 and counts to the nearest 10. The median is the middle recorded rent: half of rents are higher and half lower.</li>
         <li>Borough outlines are simplified for display.</li>
+        {earnings && (
+          <>
+            <li>
+              Pay: {earnings.publisher}, <a href={earnings.url} rel="noopener noreferrer">“{earnings.title}”</a>,{" "}
+              {earnings.edition} edition: median gross weekly pay of full-time employees by where they live, for the pay
+              period that includes 30 April 2025, turned into monthly pay (× 52 ÷ 12).
+            </li>
+            <li>
+              Share of pay divides each median rent by that monthly pay. It compares the medians of two different groups
+              (renters and all full-time employees), assumes a single earner, and uses gross pay, so the share of
+              take-home pay is higher. The pay survey is from April 2025; the rents cover April 2025 to March 2026. Spending
+              more than 30% of pay on rent is a common, informal benchmark for unaffordable housing, not an official ONS
+              threshold.
+            </li>
+            <li>ONS does not publish a pay figure for the City of London, where too few employees live to estimate it reliably.</li>
+          </>
+        )}
       </ul>
     </details>
   );

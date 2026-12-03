@@ -4,6 +4,7 @@ import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { ViewToggle } from "@/components/ViewToggle";
 import rents from "@/data/rents.json";
+import earnings from "@/data/earnings.json";
 import type { RentsFile } from "@/lib/types";
 import { author } from "@/lib/site";
 
@@ -44,7 +45,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap footer-row">
             <p>
               Data: {source.publisher},{" "}
-              <a href={source.url} rel="noopener noreferrer">{source.title}</a>. Boundaries: ONS Open Geography Portal.
+              <a href={source.url} rel="noopener noreferrer">{source.title}</a>. Pay:{" "}
+              <a href={earnings.source.url} rel="noopener noreferrer">ONS Annual Survey of Hours and Earnings</a>, {earnings.source.edition}. Boundaries: ONS Open Geography Portal.
               Contains OS data © Crown copyright and database right 2025. Open Government Licence v3.0.
             </p>
             <p className="credit">

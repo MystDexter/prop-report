@@ -224,7 +224,8 @@ th:nth-child(2), td:nth-child(2) { text-align: left; }
 }
 
 /* ---------- Home size switch ---------- */
-.sizes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: -12px 0 28px; padding: 4px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); width: max-content; max-width: 100%; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: -12px 0 28px; }
+.sizes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); width: max-content; max-width: 100%; }
 .sizes-label { font-size: 12px; color: var(--muted); padding: 0 8px 0 10px; white-space: nowrap; }
 .sizes button { font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
 .sizes button:hover { color: var(--fg); }

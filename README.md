@@ -10,7 +10,7 @@ Median monthly rent for a one-bedroom home in each of London's 33 boroughs, Apri
 
 It has two views:
 
-- **Dashboard** (`/`): headline figures, a borough lookup linked to the map and ranking, London rents by home size, and the full table. A switch shows any home size, from a room to four or more bedrooms, and the choice is kept in the address (`?size=two-bed`) so links open the same view.
+- **Dashboard** (`/`): headline figures, a borough lookup linked to the map and ranking, London rents by home size, and the full table. A switch shows any home size, from a room to four or more bedrooms, and a second switch shows rent or **rent as a share of local pay** (the median gross pay of full-time employees living in each borough, from the ONS Annual Survey of Hours and Earnings). Both choices are kept in the address (`?size=two-bed&view=affordability`) so links open the same view.
 - **Watch** (`/watch/`): a 45-second animated tour in six chapters, with captions, chapter controls and spoken narration (recorded with ElevenLabs, see below; it can be switched off).
 
 | Borough lookup, linked to the map (dark mode) | The Watch view |
@@ -36,7 +36,7 @@ npm run dev        # http://localhost:3000
 
 | Command | What it does |
 | --- | --- |
-| `npm run data` | Reads the ONS spreadsheet in `data/raw/` and writes `src/data/rents.json` |
+| `npm run data` | Reads the ONS rent spreadsheet in `data/raw/` and the ASHE earnings tables in `data/raw/earnings/`, and writes `src/data/rents.json` and `src/data/earnings.json` |
 | `npm run geo -- <file>` | Rebuilds the borough outlines from the ONS boundaries GeoJSON |
 | `npm run narration` | Records the Watch view's narration with ElevenLabs (needs `.env.local`) |
 | `npm test` | Unit tests for the calculations, plus checks against the published figures |
@@ -92,6 +92,7 @@ On hosts other than Vercel, set `NEXT_PUBLIC_SITE_URL` (for example `https://exa
 
 ## Sources and licences
 
+- Pay: Office for National Statistics, *Earnings and hours worked, place of residence by local authority: ASHE Table 8*, 2025 revised. Open Government Licence v3.0.
 - Rents: Office for National Statistics, *Private Rental Market in London: April 2025 to March 2026*. Crown copyright, [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 - Borough outlines: Office for National Statistics, *Local Authority Districts (December 2025) Boundaries UK BSC*. Contains OS data © Crown copyright and database right 2025. Open Government Licence v3.0. See `data/geo/README.md`.
 - Fonts: JetBrains Mono, SIL Open Font License.

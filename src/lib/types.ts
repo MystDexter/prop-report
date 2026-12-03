@@ -35,6 +35,12 @@ export interface Borough {
   rank: number;
   /** Median as a whole-number percentage above (+) or below (-) the London one-bed median. */
   vsLondonPct: number;
+  /** Full-time median gross monthly pay of residents (null where ONS published none). */
+  payMonthly: number | null;
+  /** ONS's coefficient of variation for that pay figure, in %. */
+  payCv: number | null;
+  /** Median rent as a percentage of payMonthly, to one decimal place. */
+  share: number | null;
 }
 
 export interface Summary {
@@ -46,4 +52,19 @@ export interface Summary {
   spread: number;
   aboveLondon: number;
   boroughCount: number;
+}
+
+/** ONS ASHE earnings by place of residence. Weekly pay in £; CV is ONS's coefficient of variation, in %. */
+export interface EarningsFile {
+  source: {
+    title: string;
+    edition: string;
+    measure: string;
+    publisher: string;
+    url: string;
+    /** CV (%) above which a borough's pay figure is flagged as less precise. */
+    shakyCv: number;
+  };
+  london: { weekly: number; cv: number | null };
+  boroughs: { name: string; code: string; weekly: number | null; cv: number | null }[];
 }

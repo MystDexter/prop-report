@@ -1,9 +1,29 @@
-import type { Borough, RentRow, RentsFile, Summary } from "./types";
+import type { Borough, EarningsFile, RentRow, RentsFile, Summary } from "./types";
 
 export const ONE_BED = "One Bedroom";
 
+/** Weekly pay to monthly: 52 weeks over 12 months. */
+export const weeklyToMonthly = (weekly: number) => (weekly * 52) / 12;
+
+/** The share of pay a rent takes, as a percentage to one decimal place. */
+export const shareOf = (rent: number, payMonthly: number) => Math.round((rent / payMonthly) * 1000) / 10;
+
+/** A typical benchmark: rent above 30% of gross pay is commonly treated as unaffordable. */
+export const AFFORDABLE_SHARE = 30;
+
+type PayLookup = (name: string) => { monthly: number; cv: number | null } | null;
+const noPay: PayLookup = () => null;
+
+export function payLookup(earnings: EarningsFile): PayLookup {
+  const byName = new Map(earnings.boroughs.map((b) => [b.name, b]));
+  return (name) => {
+    const b = byName.get(name);
+    return b?.weekly != null ? { monthly: weeklyToMonthly(b.weekly), cv: b.cv } : null;
+  };
+}
+
 /** Boroughs ranked by median, highest first; ties broken by mean. */
-export function rankBoroughs(rows: RentRow[], londonMedian: number): Borough[] {
+export function rankBoroughs(rows: RentRow[], londonMedian: number, pay: PayLookup = noPay): Borough[] {
   return rows
     .filter((r) => r.median != null)
     .map((r) => ({
@@ -19,7 +39,13 @@ export function rankBoroughs(rows: RentRow[], londonMedian: number): Borough[] {
       ...r,
       rank: i + 1,
       vsLondonPct: Math.round((r.median / londonMedian - 1) * 100),
+      ...withPay(r.name, r.median, pay),
     }));
+}
+
+function withPay(name: string, rent: number, pay: PayLookup) {
+  const p = pay(name);
+  return { payMonthly: p ? Math.round(p.monthly) : null, payCv: p?.cv ?? null, share: p ? shareOf(rent, p.monthly) : null };
 }
 
 export function londonOneBed(file: RentsFile): RentRow {
@@ -71,14 +97,39 @@ export interface SizeData {
   missing: string[];
   /** Boroughs whose figure rests on fewer than SMALL_SAMPLE rents. */
   smallSample: string[];
+  /** Rent as a share of pay, where earnings data was supplied. */
+  afford: Afford | null;
+}
+
+export interface Afford {
+  /** London median rent for this size over London full-time median monthly pay. */
+  londonShare: number;
+  londonPay: number;
+  /** Boroughs with a share, least affordable first. */
+  ranked: Borough[];
+  under: number;
+  /** Boroughs with a rent figure but no pay figure. */
+  noPay: string[];
 }
 
 /** Rankings and headline figures for one home size. */
-export function prepareSize(file: RentsFile, size: (typeof SIZES)[number]): SizeData {
+export function prepareSize(file: RentsFile, size: (typeof SIZES)[number], earnings?: EarningsFile): SizeData {
   const london = file.london.find((r) => r.name === size.category);
   const rows = file.bedrooms.find((b) => b.category === size.category)?.boroughs;
   if (!london || london.median == null || !rows) throw new Error(`No data for ${size.category}`);
-  const boroughs = rankBoroughs(rows, london.median);
+  const boroughs = rankBoroughs(rows, london.median, earnings ? payLookup(earnings) : noPay);
+  let afford: Afford | null = null;
+  if (earnings) {
+    const londonPay = weeklyToMonthly(earnings.london.weekly);
+    const ranked = boroughs.filter((b) => b.share != null).sort((a, b) => b.share! - a.share!);
+    afford = {
+      londonShare: shareOf(london.median, londonPay),
+      londonPay: Math.round(londonPay),
+      ranked,
+      under: ranked.filter((b) => b.share! < AFFORDABLE_SHARE).length,
+      noPay: boroughs.filter((b) => b.share == null).map((b) => b.name),
+    };
+  }
   return {
     slug: size.slug,
     tab: size.tab,
@@ -88,10 +139,12 @@ export function prepareSize(file: RentsFile, size: (typeof SIZES)[number]): Size
     summary: summarise(boroughs, london.median, london.count ?? 0),
     missing: rows.filter((r) => r.median == null).map((r) => r.name),
     smallSample: boroughs.filter((b) => b.count < SMALL_SAMPLE).map((b) => b.name),
+    afford,
   };
 }
 
-export const prepareSizes = (file: RentsFile) => SIZES.map((size) => prepareSize(file, size));
+export const prepareSizes = (file: RentsFile, earnings?: EarningsFile) =>
+  SIZES.map((size) => prepareSize(file, size, earnings));
 
 /** Everything the pages need, worked out once at build time. */
 export function prepare(file: RentsFile) {

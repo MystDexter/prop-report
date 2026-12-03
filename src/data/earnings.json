@@ -1,0 +1,214 @@
+{
+  "source": {
+    "title": "Earnings and hours worked, place of residence by local authority: ASHE Table 8",
+    "edition": "2025 revised",
+    "measure": "Median gross weekly pay, full-time employees, by place of residence",
+    "publisher": "Office for National Statistics",
+    "url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/placeofresidencebylocalauthorityashetable8",
+    "shakyCv": 10
+  },
+  "london": {
+    "weekly": 906.6,
+    "cv": 0.7
+  },
+  "boroughs": [
+    {
+      "name": "Camden",
+      "code": "E09000007",
+      "weekly": 1049.1,
+      "cv": 5.6
+    },
+    {
+      "name": "City of London",
+      "code": "E09000001",
+      "weekly": null,
+      "cv": null
+    },
+    {
+      "name": "Hackney",
+      "code": "E09000012",
+      "weekly": 959.4,
+      "cv": 5.3
+    },
+    {
+      "name": "Hammersmith and Fulham",
+      "code": "E09000013",
+      "weekly": 921.1,
+      "cv": 5.5
+    },
+    {
+      "name": "Haringey",
+      "code": "E09000014",
+      "weekly": 907.1,
+      "cv": 3.5
+    },
+    {
+      "name": "Islington",
+      "code": "E09000019",
+      "weekly": 1006.6,
+      "cv": 4.4
+    },
+    {
+      "name": "Kensington and Chelsea",
+      "code": "E09000020",
+      "weekly": 1045.5,
+      "cv": 7.8
+    },
+    {
+      "name": "Lambeth",
+      "code": "E09000022",
+      "weekly": 958.2,
+      "cv": 3.4
+    },
+    {
+      "name": "Lewisham",
+      "code": "E09000023",
+      "weekly": 894.9,
+      "cv": 3.4
+    },
+    {
+      "name": "Newham",
+      "code": "E09000025",
+      "weekly": 831.3,
+      "cv": 4.4
+    },
+    {
+      "name": "Southwark",
+      "code": "E09000028",
+      "weekly": 943.8,
+      "cv": 3.7
+    },
+    {
+      "name": "Tower Hamlets",
+      "code": "E09000030",
+      "weekly": 1006.2,
+      "cv": 3.7
+    },
+    {
+      "name": "Wandsworth",
+      "code": "E09000032",
+      "weekly": 1024.7,
+      "cv": 4.1
+    },
+    {
+      "name": "Westminster",
+      "code": "E09000033",
+      "weekly": 1015,
+      "cv": 5.7
+    },
+    {
+      "name": "Barking and Dagenham",
+      "code": "E09000002",
+      "weekly": 765.4,
+      "cv": 3.1
+    },
+    {
+      "name": "Barnet",
+      "code": "E09000003",
+      "weekly": 906.2,
+      "cv": 3.7
+    },
+    {
+      "name": "Bexley",
+      "code": "E09000004",
+      "weekly": 894.3,
+      "cv": 4.3
+    },
+    {
+      "name": "Brent",
+      "code": "E09000005",
+      "weekly": 787.8,
+      "cv": 3.2
+    },
+    {
+      "name": "Bromley",
+      "code": "E09000006",
+      "weekly": 981.3,
+      "cv": 3.7
+    },
+    {
+      "name": "Croydon",
+      "code": "E09000008",
+      "weekly": 852,
+      "cv": 3
+    },
+    {
+      "name": "Ealing",
+      "code": "E09000009",
+      "weekly": 817.8,
+      "cv": 3.8
+    },
+    {
+      "name": "Enfield",
+      "code": "E09000010",
+      "weekly": 866.7,
+      "cv": 4.2
+    },
+    {
+      "name": "Greenwich",
+      "code": "E09000011",
+      "weekly": 902.8,
+      "cv": 3.9
+    },
+    {
+      "name": "Harrow",
+      "code": "E09000015",
+      "weekly": 860,
+      "cv": 5.7
+    },
+    {
+      "name": "Havering",
+      "code": "E09000016",
+      "weekly": 900.2,
+      "cv": 3.8
+    },
+    {
+      "name": "Hillingdon",
+      "code": "E09000017",
+      "weekly": 815.2,
+      "cv": 4.2
+    },
+    {
+      "name": "Hounslow",
+      "code": "E09000018",
+      "weekly": 811.5,
+      "cv": 3.1
+    },
+    {
+      "name": "Kingston upon Thames",
+      "code": "E09000021",
+      "weekly": 955.4,
+      "cv": 5.4
+    },
+    {
+      "name": "Merton",
+      "code": "E09000024",
+      "weekly": 994.3,
+      "cv": 4.1
+    },
+    {
+      "name": "Redbridge",
+      "code": "E09000026",
+      "weekly": 869.4,
+      "cv": 4.4
+    },
+    {
+      "name": "Richmond upon Thames",
+      "code": "E09000027",
+      "weekly": 1080.9,
+      "cv": 7.2
+    },
+    {
+      "name": "Sutton",
+      "code": "E09000029",
+      "weekly": 854.2,
+      "cv": 3.4
+    },
+    {
+      "name": "Waltham Forest",
+      "code": "E09000031",
+      "weekly": 904.2,
+      "cv": 4.3
+    }
+  ]
+}

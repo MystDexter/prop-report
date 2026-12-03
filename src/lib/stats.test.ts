@@ -139,3 +139,32 @@ describe("home sizes", () => {
     expect(oneBed.smallSample).toEqual(["City of London"]);
   });
 });
+
+describe("affordability", () => {
+  it("reads the ONS earnings file", async () => {
+    const earnings = (await import("../data/earnings.json")).default as import("./types").EarningsFile;
+    expect(earnings.source.edition).toBe("2025 revised");
+    expect(earnings.london.weekly).toBe(906.6);
+    expect(earnings.boroughs).toHaveLength(33);
+    // Every borough name matches the rent data, so pay joins to rent.
+    expect(earnings.boroughs.map((b) => b.name).sort()).toEqual(file.boroughs.map((b) => b.name).sort());
+    expect(earnings.boroughs.filter((b) => b.weekly == null).map((b) => b.name)).toEqual(["City of London"]);
+  });
+
+  it("works out rent as a share of residents' full-time pay", async () => {
+    const earnings = (await import("../data/earnings.json")).default as import("./types").EarningsFile;
+    const { prepareSizes, weeklyToMonthly, shareOf } = await import("./stats");
+    const oneBed = prepareSizes(file, earnings).find((s) => s.slug === "one-bed")!;
+    const a = oneBed.afford!;
+    expect(weeklyToMonthly(906.6)).toBeCloseTo(3928.6, 1);
+    expect(a.londonShare).toBe(shareOf(1600, weeklyToMonthly(906.6)));
+    expect(a.londonShare).toBe(40.7);
+    expect(a.ranked).toHaveLength(32);
+    expect(a.ranked[0].name).toBe("Westminster");
+    expect(a.ranked.at(-1)!.name).toBe("Bromley");
+    expect(a.under).toBe(0);
+    expect(a.noPay).toEqual(["City of London"]);
+    const brent = oneBed.boroughs.find((b) => b.name === "Brent")!;
+    expect(brent.share).toBe(49.7); // £1,695 over £787.80 a week (about £3,414 a month)
+  });
+});
