@@ -10,7 +10,7 @@ Median monthly rent for a one-bedroom home in each of London's 33 boroughs, Apri
 
 It has two views:
 
-- **Dashboard** (`/`): headline figures, a borough lookup linked to the map and ranking, London rents by home size, and the full table. A switch shows any home size, from a room to four or more bedrooms, and a second switch shows rent or **rent as a share of local pay** (the median gross pay of full-time employees living in each borough, from the ONS Annual Survey of Hours and Earnings). Both choices are kept in the address (`?size=two-bed&view=affordability`) so links open the same view.
+- **Dashboard** (`/`): headline figures, a borough lookup linked to the map and ranking, London rents by home size, and the full table. A switch shows any home size, from a room to four or more bedrooms, and a second switch shows rent, **rent as a share of local pay** (the median gross pay of full-time employees living in each borough, from the ONS Annual Survey of Hours and Earnings) or **commute**: public-transport time from each borough to Bank, Canary Wharf, King's Cross or Westminster, with a chart of rent against travel time that marks the good-value boroughs (none is both cheaper and quicker). Every choice is kept in the address (`?size=two-bed&view=commute&hub=bank`) so links open the same view.
 - **Watch** (`/watch/`): a 45-second animated tour in six chapters, with captions, chapter controls and spoken narration (recorded with ElevenLabs, see below; it can be switched off).
 
 | Borough lookup, linked to the map (dark mode) | The Watch view |
@@ -38,6 +38,8 @@ npm run dev        # http://localhost:3000
 | --- | --- |
 | `npm run data` | Reads the ONS rent spreadsheet in `data/raw/` and the ASHE earnings tables in `data/raw/earnings/`, and writes `src/data/rents.json` and `src/data/earnings.json` |
 | `npm run geo -- <file>` | Rebuilds the borough outlines from the ONS boundaries GeoJSON |
+| `npm run commute` | Asks the TfL Journey Planner for the time from each borough to each hub and writes `src/data/commute.json` (needs `TFL_APP_KEY` in `.env.local`) |
+| `npm run points` | Works out each borough's start point for commute times from the outlines, writing `data/geo/borough-points.json` |
 | `npm run narration` | Records the Watch view's narration with ElevenLabs (needs `.env.local`) |
 | `npm test` | Unit tests for the calculations, plus checks against the published figures |
 | `npm run build` | Runs `data`, then builds the static site into `out/` |
@@ -92,6 +94,7 @@ On hosts other than Vercel, set `NEXT_PUBLIC_SITE_URL` (for example `https://exa
 
 ## Sources and licences
 
+- Journey times: Transport for London Journey Planner API. Powered by TfL Open Data. Contains OS data © Crown copyright and database rights.
 - Pay: Office for National Statistics, *Earnings and hours worked, place of residence by local authority: ASHE Table 8*, 2025 revised. Open Government Licence v3.0.
 - Rents: Office for National Statistics, *Private Rental Market in London: April 2025 to March 2026*. Crown copyright, [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 - Borough outlines: Office for National Statistics, *Local Authority Districts (December 2025) Boundaries UK BSC*. Contains OS data © Crown copyright and database right 2025. Open Government Licence v3.0. See `data/geo/README.md`.

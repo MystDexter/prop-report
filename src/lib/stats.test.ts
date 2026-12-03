@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import commuteJson from "../data/commute.json";
+import { commuteView } from "./commute";
+import type { CommuteFile } from "./types";
 import rents from "../data/rents.json";
 import type { RentsFile } from "./types";
-import { joinNames, prepare, rankBoroughs, ratioWords, roundTo, summarise } from "./stats";
+import { joinNames, prepare, prepareSizes, rankBoroughs, ratioWords, roundTo, summarise } from "./stats";
 
 const file = rents as RentsFile;
 
@@ -116,7 +119,7 @@ describe("borough outlines", () => {
 
 describe("home sizes", () => {
   it("prepares every ONS home size, leaving out boroughs with no published figure", async () => {
-    const { prepareSizes, SIZES } = await import("./stats");
+    const { SIZES } = await import("./stats");
     const sizes = prepareSizes(file);
     expect(sizes.map((s) => s.slug)).toEqual(SIZES.map((s) => s.slug));
     for (const s of sizes) {
@@ -131,7 +134,6 @@ describe("home sizes", () => {
   });
 
   it("keeps the one-bed figures the site has always shown", async () => {
-    const { prepareSizes } = await import("./stats");
     const oneBed = prepareSizes(file).find((s) => s.slug === "one-bed")!;
     expect(oneBed.summary.londonMedian).toBe(1600);
     expect(oneBed.summary.top.median).toBe(2578);
@@ -166,5 +168,32 @@ describe("affordability", () => {
     expect(a.noPay).toEqual(["City of London"]);
     const brent = oneBed.boroughs.find((b) => b.name === "Brent")!;
     expect(brent.share).toBe(49.7); // £1,695 over £787.80 a week (about £3,414 a month)
+  });
+});
+
+describe("commute", () => {
+  const commute = commuteJson as CommuteFile;
+  const oneBed = prepareSizes(rents as RentsFile).find((s) => s.slug === "one-bed")!;
+
+  it("has a time to every hub for all 33 boroughs", () => {
+    expect(commute.boroughs).toHaveLength(33);
+    for (const b of commute.boroughs) {
+      for (const h of commute.hubs) expect(b.minutes[h.id]).toBeGreaterThan(0);
+    }
+  });
+
+  it("ranks quickest first and finds good-value boroughs", () => {
+    const c = commuteView(commute, "bank", oneBed);
+    expect(c.ranked[0].name).toBe("City of London");
+    expect(c.frontier[0].name).toBe("City of London");
+    // Nothing on the frontier is beaten on both counts.
+    for (const p of c.frontier) {
+      expect(c.points.some((q) => q.minutes < p.minutes && q.median < p.median)).toBe(false);
+    }
+    expect(c.frontier.map((p) => p.name)).toContain("Tower Hamlets");
+  });
+
+  it("falls back to the first hub for an unknown id", () => {
+    expect(commuteView(commute, "nowhere", oneBed).hub.id).toBe(commute.hubs[0].id);
   });
 });

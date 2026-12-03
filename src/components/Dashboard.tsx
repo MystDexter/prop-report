@@ -4,6 +4,8 @@ import { useCallback, useState, useSyncExternalStore } from "react";
 import type { MapShapes } from "@/lib/geo";
 import { AFFORDABLE_SHARE, DEFAULT_SIZE, joinNames, type SizeData, type SizeSlug } from "@/lib/stats";
 import { count, money, pct, share } from "@/lib/format";
+import { commuteView, LONG_COMMUTE, SHORT_COMMUTE } from "@/lib/commute";
+import type { CommuteFile } from "@/lib/types";
 import { Explorer } from "./Explorer";
 import { HBars } from "./HBars";
 import type { Measure } from "./BoroughMap";
@@ -14,6 +16,8 @@ interface Props {
   period: string;
   /** e.g. "2025 revised"; null when the site was built without earnings data. */
   payEdition: string | null;
+  /** TfL journey times; null when the site was built without them. */
+  commute: CommuteFile | null;
 }
 
 /*
@@ -47,16 +51,20 @@ function useParam<T extends string>(name: string, fallback: T, allowed: readonly
   return [value, set] as const;
 }
 
-const VIEWS = ["price", "affordability"] as const;
+const VIEWS = ["price", "affordability", "commute"] as const;
 
-export function Dashboard({ sizes, map, period, payEdition }: Props) {
+export function Dashboard({ sizes, map, period, payEdition, commute }: Props) {
   const [slug, setSize] = useParam<SizeSlug>("size", DEFAULT_SIZE, sizes.map((s) => s.slug));
-  const [view, setView] = useParam("view", "price", payEdition ? VIEWS : (["price"] as const));
+  const views = VIEWS.filter((v) => (v === "affordability" ? !!payEdition : v === "commute" ? !!commute : true));
+  const [view, setView] = useParam("view", "price", views);
+  const hubIds = commute?.hubs.map((h) => h.id) ?? [];
+  const [hubId, setHub] = useParam("hub", hubIds[0] ?? "", hubIds);
   const [picked, setPicked] = useState<string | null>(null);
   const size = sizes.find((x) => x.slug === slug)!;
   const s = size.summary;
   const a = size.afford;
-  const measure: Measure = view === "affordability" && a ? "share" : "rent";
+  const measure: Measure = view === "affordability" && a ? "share" : view === "commute" && commute ? "commute" : "rent";
+  const c = commute ? commuteView(commute, hubId, size) : null;
   const allBoroughs = [...size.boroughs.map((b) => b.name), ...size.missing];
 
   return (
@@ -77,16 +85,50 @@ export function Dashboard({ sizes, map, period, payEdition }: Props) {
             </button>
           ))}
         </div>
-        {payEdition && (
+        {views.length > 1 && (
           <div className="sizes" role="radiogroup" aria-label="Show">
             <span className="sizes-label" aria-hidden="true">Show</span>
             <button type="button" role="radio" aria-checked={measure === "rent"} onClick={() => setView("price")}>Rent</button>
-            <button type="button" role="radio" aria-checked={measure === "share"} onClick={() => setView("affordability")}>Share of pay</button>
+            {payEdition && <button type="button" role="radio" aria-checked={measure === "share"} onClick={() => setView("affordability")}>Share of pay</button>}
+            {commute && <button type="button" role="radio" aria-checked={measure === "commute"} onClick={() => setView("commute")}>Commute</button>}
+          </div>
+        )}
+        {measure === "commute" && c && (
+          <div className="sizes" role="radiogroup" aria-label="Commute to">
+            <span className="sizes-label" aria-hidden="true">To</span>
+            {c.allHubs.map((h) => (
+              <button key={h.id} type="button" role="radio" aria-checked={h.id === c.hub.id} onClick={() => setHub(h.id)}>{h.name}</button>
+            ))}
           </div>
         )}
       </div>
 
-      {measure === "share" && a ? (
+      {measure === "commute" && c ? (
+        <div className="tiles" aria-live="polite">
+          <div className="tile">
+            <p className="tile-label">Quickest to {c.hub.name}</p>
+            <p className="tile-value">{c.ranked[0].minutes} min</p>
+            <p className="tile-note">{c.ranked[0].name}</p>
+          </div>
+          <div className="tile">
+            <p className="tile-label">Slowest</p>
+            <p className="tile-value">{c.ranked.at(-1)!.minutes} min</p>
+            <p className="tile-note">{c.ranked.at(-1)!.name}</p>
+          </div>
+          <div className="tile">
+            <p className="tile-label">Cheapest within {SHORT_COMMUTE} min</p>
+            <p className="tile-value">{c.cheapestShort ? money(c.cheapestShort.median) : "None"}</p>
+            <p className="tile-note">
+              {c.cheapestShort ? `${c.cheapestShort.name}, ${c.cheapestShort.minutes} min` : `no borough with a figure for ${size.noun}`}
+            </p>
+          </div>
+          <div className="tile">
+            <p className="tile-label">Within {LONG_COMMUTE} min</p>
+            <p className="tile-value">{c.withinLong} of {c.ranked.length}</p>
+            <p className="tile-note">boroughs, by public transport</p>
+          </div>
+        </div>
+      ) : measure === "share" && a ? (
         <div className="tiles" aria-live="polite">
           <div className="tile">
             <p className="tile-label">London: rent as share of pay</p>
@@ -134,7 +176,15 @@ export function Dashboard({ sizes, map, period, payEdition }: Props) {
         </div>
       )}
 
-      <Explorer size={size} map={map} measure={measure} picked={picked} onPick={setPicked} allBoroughs={allBoroughs} />
+      <Explorer size={size} map={map} measure={measure} picked={picked} onPick={setPicked} allBoroughs={allBoroughs} commute={c} />
+
+      {measure === "commute" && commute && (
+        <p className="caveat">
+          Journey times are from the TfL Journey Planner: the fastest public-transport trip from the middle of each
+          borough, arriving by 9am on a weekday, walking included. One point per borough hides a lot: the edges of a
+          large borough can be far quicker or slower.
+        </p>
+      )}
 
       {measure === "share" && a && (
         <p className="caveat">
@@ -178,6 +228,7 @@ export function Dashboard({ sizes, map, period, payEdition }: Props) {
       <p className="sub">
         Rent for {size.noun} in each borough. The lower and upper quartiles bound the middle half of recorded rents.
         {a && " Pay is the median gross monthly pay of full-time employees living in the borough."}
+        {c && ` The last column is the public-transport time to ${c.hub.name}; switch hub with the Commute view.`}
       </p>
       <div className="table-wrap">
         <table>
@@ -193,6 +244,7 @@ export function Dashboard({ sizes, map, period, payEdition }: Props) {
               <th scope="col">Rents recorded</th>
               {a && <th scope="col">Pay</th>}
               {a && <th scope="col">Share of pay</th>}
+              {c && <th scope="col">To {c.hub.name}</th>}
             </tr>
           </thead>
           <tbody>
@@ -208,13 +260,14 @@ export function Dashboard({ sizes, map, period, payEdition }: Props) {
                 <td>{count(b.count)}</td>
                 {a && <td>{b.payMonthly != null ? money(b.payMonthly) : "—"}</td>}
                 {a && <td>{b.share != null ? share(b.share, 1) : "—"}</td>}
+                {c && <td>{c.minutes.has(b.name) ? `${c.minutes.get(b.name)} min` : "—"}</td>}
               </tr>
             ))}
             {size.missing.map((name) => (
               <tr key={name} className="no-figure">
                 <td>—</td>
                 <th scope="row" className="row-head">{name}</th>
-                <td colSpan={a ? 8 : 6}>No figure published (too few rents)</td>
+                <td colSpan={6 + (a ? 2 : 0) + (c ? 1 : 0)}>No figure published (too few rents)</td>
               </tr>
             ))}
           </tbody>

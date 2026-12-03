@@ -234,3 +234,20 @@ th:nth-child(2), td:nth-child(2) { text-align: left; }
 .row-head { text-align: left; font-weight: 400; color: inherit; font-size: inherit; }
 tr.no-figure td, tr.no-figure th { color: var(--muted); }
 tr.no-figure td:last-child { text-align: left; }
+
+/* Rent vs commute scatter */
+.scatter svg { width: 100%; height: auto; display: block; overflow: visible; }
+.scatter .grid { stroke: var(--grid); }
+.scatter .tick, .scatter .axis, .scatter .ref-text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.scatter .axis { fill: var(--fg); }
+.scatter .ref { stroke: var(--ref); stroke-dasharray: 4 4; }
+.scatter .dot { fill: var(--accent); fill-opacity: 0.28; stroke: var(--accent); stroke-opacity: 0.5; cursor: pointer; }
+.scatter .dot.is-good { fill-opacity: 1; stroke: var(--bg); stroke-opacity: 1; stroke-width: 1.5; }
+.scatter .dot.is-picked { stroke: var(--fg); stroke-opacity: 1; stroke-width: 2.5; }
+.scatter .dot:focus { outline: none; }
+.scatter .dot:focus-visible { stroke: var(--fg); stroke-width: 2.5; stroke-dasharray: 3 2; }
+.scatter .dot-label { font-size: 12px; fill: var(--fg); pointer-events: none; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.scatter .dot-label.is-picked { font-weight: 700; }
+.scatter .legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 28%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+.scatter .legend .key-good { background: var(--accent); border-color: var(--accent); }
+.hub-times dd strong { font-weight: 700; }

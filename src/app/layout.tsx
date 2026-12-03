@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>
               Data: {source.publisher},{" "}
               <a href={source.url} rel="noopener noreferrer">{source.title}</a>. Pay:{" "}
-              <a href={earnings.source.url} rel="noopener noreferrer">ONS Annual Survey of Hours and Earnings</a>, {earnings.source.edition}. Boundaries: ONS Open Geography Portal.
+              <a href={earnings.source.url} rel="noopener noreferrer">ONS Annual Survey of Hours and Earnings</a>, {earnings.source.edition}. Journey times: Powered by TfL Open Data. Boundaries: ONS Open Geography Portal.
               Contains OS data © Crown copyright and database right 2025. Open Government Licence v3.0.
             </p>
             <p className="credit">

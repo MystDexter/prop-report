@@ -1,6 +1,6 @@
-import type { EarningsFile, RentsFile } from "@/lib/types";
+import type { CommuteFile, EarningsFile, RentsFile } from "@/lib/types";
 
-export function DataNotes({ source, earnings }: { source: RentsFile["source"]; earnings?: EarningsFile["source"] }) {
+export function DataNotes({ source, earnings, commute }: { source: RentsFile["source"]; earnings?: EarningsFile["source"]; commute?: CommuteFile["source"] }) {
   return (
     <details className="notes" id="notes">
       <summary>About this data</summary>
@@ -34,6 +34,21 @@ export function DataNotes({ source, earnings }: { source: RentsFile["source"]; e
               threshold.
             </li>
             <li>ONS does not publish a pay figure for the City of London, where too few employees live to estimate it reliably.</li>
+          </>
+        )}
+        {commute && (
+          <>
+            <li>
+              Journey times: {commute.publisher}, <a href={commute.url} rel="noopener noreferrer">{commute.title}</a>.{" "}
+              {commute.method} Journeys were planned for {new Date(commute.queriedFor).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.
+            </li>
+            <li>
+              Each borough starts from one point, the middle of its outline, so times vary across the borough: the edges
+              of a large borough can be far quicker or slower. Times are scheduled, not measured, and can change with
+              timetables and engineering works.
+            </li>
+            <li>A borough is good value when no other borough is both cheaper for that home size and quicker to the chosen hub.</li>
+            <li>{commute.licence}</li>
           </>
         )}
       </ul>

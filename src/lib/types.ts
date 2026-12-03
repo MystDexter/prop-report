@@ -68,3 +68,18 @@ export interface EarningsFile {
   london: { weekly: number; cv: number | null };
   boroughs: { name: string; code: string; weekly: number | null; cv: number | null }[];
 }
+
+/** TfL journey times from each borough's centre point to a few central hubs, in minutes. */
+export interface CommuteFile {
+  source: {
+    title: string;
+    publisher: string;
+    url: string;
+    licence: string;
+    method: string;
+    /** The weekday the journeys were planned for, YYYY-MM-DD. */
+    queriedFor: string;
+  };
+  hubs: { id: string; name: string; area: string }[];
+  boroughs: { name: string; code: string; minutes: Record<string, number> }[];
+}

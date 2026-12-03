@@ -7,6 +7,8 @@ import { AFFORDABLE_SHARE } from "@/lib/stats";
 import { count, money, pct, share, vsLondon } from "@/lib/format";
 import { BoroughMap, type Measure } from "./BoroughMap";
 import { HBars } from "./HBars";
+import { CommuteScatter } from "./CommuteScatter";
+import type { CommuteView } from "@/lib/commute";
 
 interface Props {
   size: SizeData;
@@ -16,17 +18,21 @@ interface Props {
   onPick: (name: string | null) => void;
   /** Every borough's name, so the lookup lists boroughs this size has no figure for. */
   allBoroughs: string[];
+  /** Journey times to the chosen hub; null when the site was built without them. */
+  commute: CommuteView | null;
 }
 
 const middleHalf = (b: Borough) =>
   b.lq != null && b.uq != null ? `Middle half ${money(b.lq)} to ${money(b.uq)}` : "Middle half not published";
 
 /** The borough lookup, map and ranking for one home size, sharing one picked borough. */
-export function Explorer({ size, map, measure, picked, onPick, allBoroughs }: Props) {
+export function Explorer({ size, map, measure, picked, onPick, allBoroughs, commute }: Props) {
   const { boroughs, summary, noun, missing, smallSample, afford } = size;
   const byShare = measure === "share" && afford;
+  const byTime = measure === "commute" && commute;
   // With no borough picked, the card shows the top of whichever ranking is on screen.
-  const lead = byShare ? afford.ranked[0].name : boroughs[0].name;
+  const lead = byTime ? commute.ranked[0].name : byShare ? afford.ranked[0].name : boroughs[0].name;
+  const jump = (k: string) => { onPick(k); document.getElementById("explore")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const small = new Set(smallSample);
   const mark = (name: string) => (small.has(name) ? `${name} *` : name);
 
@@ -37,16 +43,21 @@ export function Explorer({ size, map, measure, picked, onPick, allBoroughs }: Pr
           <h2 id="lookup-heading">Look up a borough</h2>
           <div className="select-wrap">
             <select className="select" aria-label="Borough" value={picked ?? ""} onChange={(e) => onPick(e.target.value || null)}>
-              <option value="">{byShare ? "Least affordable borough" : "Priciest borough"}</option>
+              <option value="">{byTime ? `Quickest to ${commute.hub.name}` : byShare ? "Least affordable borough" : "Priciest borough"}</option>
               {[...allBoroughs].sort((a, b) => a.localeCompare(b)).map((name) => (
                 <option key={name} value={name}>{name}</option>
               ))}
             </select>
           </div>
-          <BoroughCard name={picked ?? lead} size={size} byShare={!!byShare} />
+          <BoroughCard name={picked ?? lead} size={size} measure={measure} commute={commute} />
         </section>
         <section aria-labelledby="map-heading">
-          {byShare ? (
+          {byTime ? (
+            <>
+              <h2 id="map-heading">Time to {commute.hub.name} by public transport</h2>
+              <p className="sub">The stronger the colour, the longer the journey. Tap a borough to look it up.</p>
+            </>
+          ) : byShare ? (
             <>
               <h2 id="map-heading">Rent for {noun} as a share of local pay</h2>
               <p className="sub">The stronger the colour, the bigger the share of pay. Tap a borough to look it up.</p>
@@ -57,11 +68,24 @@ export function Explorer({ size, map, measure, picked, onPick, allBoroughs }: Pr
               <p className="sub">The stronger the colour, the higher the rent. Tap a borough to look it up.</p>
             </>
           )}
-          <BoroughMap map={map} boroughs={boroughs} measure={measure} noun={noun} smallSample={smallSample} picked={picked} onPick={onPick} />
+          <BoroughMap map={map} boroughs={boroughs} measure={measure} noun={noun} smallSample={smallSample} picked={picked} onPick={onPick} commute={commute ? { minutes: commute.minutes, hubName: commute.hub.name } : undefined} />
         </section>
       </div>
 
-      {byShare ? (
+      {byTime ? (
+        <>
+          <h2 id="ranking-heading">Rent against travel time to {commute.hub.name}</h2>
+          <p className="sub">
+            Each dot is a borough: further left is quicker, lower is cheaper. Solid dots are good value, where no other
+            borough is both cheaper and quicker. Tap a dot to look it up.
+          </p>
+          <CommuteScatter points={commute.points} hubName={commute.hub.name} noun={noun} londonMedian={summary.londonMedian} picked={picked} onPick={jump} />
+          <p className="caveat">
+            Good value for {noun}, quickest first:{" "}
+            {commute.frontier.map((p) => `${p.name} (${p.minutes} min, ${money(p.median)})`).join(", ")}.
+          </p>
+        </>
+      ) : byShare ? (
         <>
           <h2 id="ranking-heading">Every borough, least affordable first</h2>
           <p className="sub">
@@ -71,7 +95,7 @@ export function Explorer({ size, map, measure, picked, onPick, allBoroughs }: Pr
           <HBars
             ariaLabel={`Boroughs ranked by rent for ${noun} as a share of residents' full-time pay`}
             picked={picked}
-            onPick={(k) => { onPick(k); document.getElementById("explore")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+            onPick={jump}
             reference={{ value: AFFORDABLE_SHARE, label: `${AFFORDABLE_SHARE}% of pay` }}
             rows={afford.ranked.map((b) => ({
               key: b.name,
@@ -95,7 +119,7 @@ export function Explorer({ size, map, measure, picked, onPick, allBoroughs }: Pr
           <HBars
             ariaLabel={`Boroughs ranked by median monthly rent for ${noun}`}
             picked={picked}
-            onPick={(k) => { onPick(k); document.getElementById("explore")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+            onPick={jump}
             reference={{ value: summary.londonMedian, label: `London ${money(summary.londonMedian)}` }}
             rows={boroughs.map((b) => ({
               key: b.name,
@@ -138,14 +162,54 @@ export function SampleNotes({ smallSample, missing, boroughs }: { smallSample: s
   );
 }
 
-function BoroughCard({ name, size, byShare }: { name: string; size: SizeData; byShare: boolean }) {
+function BoroughCard({ name, size, measure, commute }: { name: string; size: SizeData; measure: Measure; commute: CommuteView | null }) {
   const b = size.boroughs.find((x) => x.name === name);
+  const byShare = measure === "share";
+  const byTime = measure === "commute" && commute ? commute : null;
+  const times = byTime?.all.get(name);
+  const hubTimes = byTime && times && (
+    <dl className="dl hub-times">
+      <dt>Rank, quickest first</dt><dd>{byTime.ranked.findIndex((x) => x.name === name) + 1} of {byTime.ranked.length}</dd>
+      {b && <><dt>Median rent</dt><dd>{money(b.median)}</dd></>}
+      {[...commuteHubs(byTime)].map((h) => (
+        <div key={h.id} style={{ display: "contents" }}>
+          <dt>To {h.name}</dt>
+          <dd>{h.id === byTime.hub.id ? <strong>{times[h.id]} min</strong> : `${times[h.id]} min`}</dd>
+        </div>
+      ))}
+    </dl>
+  );
   if (!b) {
     return (
       <div aria-live="polite">
         <p className="pick-name">{name}</p>
-        <p className="pick-n">No figure</p>
-        <p className="pick-sub">ONS recorded too few rents for {size.noun} here to publish a figure. Try another home size.</p>
+        {byTime && times ? (
+          <>
+            <p className="pick-n">{times[byTime.hub.id]} min</p>
+            <p className="pick-sub">to {byTime.hub.name} by public transport. ONS recorded too few rents for {size.noun} here to publish a figure.</p>
+            {hubTimes}
+          </>
+        ) : (
+          <>
+            <p className="pick-n">No figure</p>
+            <p className="pick-sub">ONS recorded too few rents for {size.noun} here to publish a figure. Try another home size.</p>
+          </>
+        )}
+      </div>
+    );
+  }
+  if (byTime && times) {
+    const point = byTime.points.find((p) => p.name === name);
+    return (
+      <div aria-live="polite">
+        <p className="pick-name">{b.name}</p>
+        <p className="pick-n">{times[byTime.hub.id]} min</p>
+        <p className="pick-sub">
+          to {byTime.hub.name} by public transport, arriving by 9am on a weekday
+          {point?.goodValue ? ". Good value: no borough is both cheaper and quicker." : "."}
+        </p>
+        {hubTimes}
+        <p className="caveat">Times start from the middle of the borough, so they vary across it.</p>
       </div>
     );
   }
@@ -203,4 +267,9 @@ function BoroughCard({ name, size, byShare }: { name: string; size: SizeData; by
       {isSmall && <p className="caveat">* Fewer than 100 rents recorded, so read this figure loosely.</p>}
     </div>
   );
+}
+
+/** The hubs, with the chosen one first. */
+function commuteHubs(c: CommuteView) {
+  return [c.hub, ...c.allHubs.filter((h) => h.id !== c.hub.id)];
 }
