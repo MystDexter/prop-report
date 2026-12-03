@@ -1,0 +1,364 @@
+{
+  "source": {
+    "title": "TfL Journey Planner",
+    "publisher": "Transport for London",
+    "url": "https://api-portal.tfl.gov.uk/",
+    "licence": "Powered by TfL Open Data. Contains OS data © Crown copyright and database rights.",
+    "method": "Fastest public-transport journey from each borough's centre point, arriving by 09:00 on a weekday, including walking at each end.",
+    "queriedFor": "2026-12-08"
+  },
+  "hubs": [
+    {
+      "id": "bank",
+      "name": "Bank",
+      "area": "the City"
+    },
+    {
+      "id": "canary-wharf",
+      "name": "Canary Wharf",
+      "area": "Docklands"
+    },
+    {
+      "id": "kings-cross",
+      "name": "King's Cross",
+      "area": "King's Cross"
+    },
+    {
+      "id": "westminster",
+      "name": "Westminster",
+      "area": "Westminster"
+    }
+  ],
+  "boroughs": [
+    {
+      "name": "City of London",
+      "code": "E09000001",
+      "minutes": {
+        "bank": 3,
+        "canary-wharf": 26,
+        "kings-cross": 19,
+        "westminster": 18
+      }
+    },
+    {
+      "name": "Barking and Dagenham",
+      "code": "E09000002",
+      "minutes": {
+        "bank": 44,
+        "canary-wharf": 40,
+        "kings-cross": 56,
+        "westminster": 53
+      }
+    },
+    {
+      "name": "Barnet",
+      "code": "E09000003",
+      "minutes": {
+        "bank": 52,
+        "canary-wharf": 65,
+        "kings-cross": 43,
+        "westminster": 53
+      }
+    },
+    {
+      "name": "Bexley",
+      "code": "E09000004",
+      "minutes": {
+        "bank": 54,
+        "canary-wharf": 43,
+        "kings-cross": 57,
+        "westminster": 62
+      }
+    },
+    {
+      "name": "Brent",
+      "code": "E09000005",
+      "minutes": {
+        "bank": 53,
+        "canary-wharf": 54,
+        "kings-cross": 38,
+        "westminster": 42
+      }
+    },
+    {
+      "name": "Bromley",
+      "code": "E09000006",
+      "minutes": {
+        "bank": 57,
+        "canary-wharf": 57,
+        "kings-cross": 65,
+        "westminster": 56
+      }
+    },
+    {
+      "name": "Camden",
+      "code": "E09000007",
+      "minutes": {
+        "bank": 27,
+        "canary-wharf": 42,
+        "kings-cross": 18,
+        "westminster": 30
+      }
+    },
+    {
+      "name": "Croydon",
+      "code": "E09000008",
+      "minutes": {
+        "bank": 52,
+        "canary-wharf": 51,
+        "kings-cross": 54,
+        "westminster": 48
+      }
+    },
+    {
+      "name": "Ealing",
+      "code": "E09000009",
+      "minutes": {
+        "bank": 55,
+        "canary-wharf": 54,
+        "kings-cross": 55,
+        "westminster": 52
+      }
+    },
+    {
+      "name": "Enfield",
+      "code": "E09000010",
+      "minutes": {
+        "bank": 48,
+        "canary-wharf": 64,
+        "kings-cross": 42,
+        "westminster": 56
+      }
+    },
+    {
+      "name": "Greenwich",
+      "code": "E09000011",
+      "minutes": {
+        "bank": 44,
+        "canary-wharf": 35,
+        "kings-cross": 48,
+        "westminster": 52
+      }
+    },
+    {
+      "name": "Hackney",
+      "code": "E09000012",
+      "minutes": {
+        "bank": 31,
+        "canary-wharf": 40,
+        "kings-cross": 34,
+        "westminster": 48
+      }
+    },
+    {
+      "name": "Hammersmith and Fulham",
+      "code": "E09000013",
+      "minutes": {
+        "bank": 36,
+        "canary-wharf": 47,
+        "kings-cross": 35,
+        "westminster": 31
+      }
+    },
+    {
+      "name": "Haringey",
+      "code": "E09000014",
+      "minutes": {
+        "bank": 35,
+        "canary-wharf": 49,
+        "kings-cross": 21,
+        "westminster": 39
+      }
+    },
+    {
+      "name": "Harrow",
+      "code": "E09000015",
+      "minutes": {
+        "bank": 48,
+        "canary-wharf": 64,
+        "kings-cross": 39,
+        "westminster": 53
+      }
+    },
+    {
+      "name": "Havering",
+      "code": "E09000016",
+      "minutes": {
+        "bank": 50,
+        "canary-wharf": 46,
+        "kings-cross": 60,
+        "westminster": 57
+      }
+    },
+    {
+      "name": "Hillingdon",
+      "code": "E09000017",
+      "minutes": {
+        "bank": 78,
+        "canary-wharf": 78,
+        "kings-cross": 68,
+        "westminster": 69
+      }
+    },
+    {
+      "name": "Hounslow",
+      "code": "E09000018",
+      "minutes": {
+        "bank": 64,
+        "canary-wharf": 68,
+        "kings-cross": 56,
+        "westminster": 50
+      }
+    },
+    {
+      "name": "Islington",
+      "code": "E09000019",
+      "minutes": {
+        "bank": 26,
+        "canary-wharf": 36,
+        "kings-cross": 17,
+        "westminster": 33
+      }
+    },
+    {
+      "name": "Kensington and Chelsea",
+      "code": "E09000020",
+      "minutes": {
+        "bank": 30,
+        "canary-wharf": 32,
+        "kings-cross": 24,
+        "westminster": 15
+      }
+    },
+    {
+      "name": "Kingston upon Thames",
+      "code": "E09000021",
+      "minutes": {
+        "bank": 59,
+        "canary-wharf": 68,
+        "kings-cross": 72,
+        "westminster": 57
+      }
+    },
+    {
+      "name": "Lambeth",
+      "code": "E09000022",
+      "minutes": {
+        "bank": 33,
+        "canary-wharf": 43,
+        "kings-cross": 33,
+        "westminster": 31
+      }
+    },
+    {
+      "name": "Lewisham",
+      "code": "E09000023",
+      "minutes": {
+        "bank": 41,
+        "canary-wharf": 41,
+        "kings-cross": 48,
+        "westminster": 37
+      }
+    },
+    {
+      "name": "Merton",
+      "code": "E09000024",
+      "minutes": {
+        "bank": 46,
+        "canary-wharf": 56,
+        "kings-cross": 51,
+        "westminster": 48
+      }
+    },
+    {
+      "name": "Newham",
+      "code": "E09000025",
+      "minutes": {
+        "bank": 34,
+        "canary-wharf": 28,
+        "kings-cross": 46,
+        "westminster": 41
+      }
+    },
+    {
+      "name": "Redbridge",
+      "code": "E09000026",
+      "minutes": {
+        "bank": 44,
+        "canary-wharf": 45,
+        "kings-cross": 55,
+        "westminster": 57
+      }
+    },
+    {
+      "name": "Richmond upon Thames",
+      "code": "E09000027",
+      "minutes": {
+        "bank": 63,
+        "canary-wharf": 70,
+        "kings-cross": 67,
+        "westminster": 62
+      }
+    },
+    {
+      "name": "Southwark",
+      "code": "E09000028",
+      "minutes": {
+        "bank": 41,
+        "canary-wharf": 32,
+        "kings-cross": 40,
+        "westminster": 37
+      }
+    },
+    {
+      "name": "Sutton",
+      "code": "E09000029",
+      "minutes": {
+        "bank": 58,
+        "canary-wharf": 60,
+        "kings-cross": 67,
+        "westminster": 59
+      }
+    },
+    {
+      "name": "Tower Hamlets",
+      "code": "E09000030",
+      "minutes": {
+        "bank": 21,
+        "canary-wharf": 16,
+        "kings-cross": 32,
+        "westminster": 36
+      }
+    },
+    {
+      "name": "Waltham Forest",
+      "code": "E09000031",
+      "minutes": {
+        "bank": 49,
+        "canary-wharf": 54,
+        "kings-cross": 33,
+        "westminster": 50
+      }
+    },
+    {
+      "name": "Wandsworth",
+      "code": "E09000032",
+      "minutes": {
+        "bank": 46,
+        "canary-wharf": 54,
+        "kings-cross": 52,
+        "westminster": 45
+      }
+    },
+    {
+      "name": "Westminster",
+      "code": "E09000033",
+      "minutes": {
+        "bank": 21,
+        "canary-wharf": 33,
+        "kings-cross": 21,
+        "westminster": 20
+      }
+    }
+  ]
+}
