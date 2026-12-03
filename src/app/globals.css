@@ -76,7 +76,11 @@ h2 { font-size: 20px; font-weight: 600; margin: 48px 0 4px; }
 @media (max-width: 760px) { .explore { grid-template-columns: 1fr; } }
 
 /* ---------- Borough lookup ---------- */
-.select { width: 100%; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); margin: 0 0 16px; }
+.select-wrap { position: relative; margin: 0 0 16px; }
+/* Our own chevron, inset from the edge, in place of the browser's arrow. */
+.select-wrap::after { content: ""; position: absolute; right: 16px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); pointer-events: none; }
+.select { width: 100%; font: inherit; padding: 8px 42px 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); appearance: none; -webkit-appearance: none; cursor: pointer; }
+.select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pick-name { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
 .pick-n { font-family: var(--serif); font-weight: 600; font-size: 32px; line-height: 1.1; margin: 0; font-variant-numeric: tabular-nums; }
 .pick-sub { font-size: 13px; color: var(--muted); margin: 4px 0 14px; }

@@ -30,12 +30,14 @@ export function Explorer({ size, map, picked, onPick, allBoroughs }: Props) {
       <div className="explore" id="explore">
         <section className="card" aria-labelledby="lookup-heading">
           <h2 id="lookup-heading">Look up a borough</h2>
-          <select className="select" aria-label="Borough" value={picked ?? ""} onChange={(e) => onPick(e.target.value || null)}>
-            <option value="">Priciest borough</option>
-            {[...allBoroughs].sort((a, b) => a.localeCompare(b)).map((name) => (
-              <option key={name} value={name}>{name}</option>
-            ))}
-          </select>
+          <div className="select-wrap">
+            <select className="select" aria-label="Borough" value={picked ?? ""} onChange={(e) => onPick(e.target.value || null)}>
+              <option value="">Priciest borough</option>
+              {[...allBoroughs].sort((a, b) => a.localeCompare(b)).map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+          </div>
           <BoroughCard name={picked ?? boroughs[0].name} size={size} />
         </section>
         <section aria-labelledby="map-heading">

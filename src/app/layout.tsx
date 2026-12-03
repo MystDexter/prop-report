@@ -35,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="site-header">
           <div className="wrap">
-            <Link href="/" className="brand">London one-bed rents</Link>
+            <Link href="/" className="brand">London rents</Link>
             <ViewToggle />
           </div>
         </header>
